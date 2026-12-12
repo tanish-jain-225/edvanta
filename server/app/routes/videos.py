@@ -31,7 +31,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "CS50 2024 - Lecture 0 - Computational Thinking",
             "description": "Introduction to computer science and the art of programming by Harvard University.",
             "channelTitle": "CS50",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/8jLOx1hD3_o/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/8jLOx1hD3_o/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "2150000"},
         "contentDetails": {"duration": "PT2H14M32S"},
@@ -51,7 +53,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "Python for Beginners - Full Course [Programming Tutorial]",
             "description": "Learn Python programming from scratch with hands-on exercises and real-world examples.",
             "channelTitle": "Programming with Mosh",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/_uQrJ0TkZlc/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/_uQrJ0TkZlc/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "41000000"},
         "contentDetails": {"duration": "PT6H14M07S"},
@@ -63,7 +67,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "JavaScript Programming - Full Course for Beginners",
             "description": "Learn modern JavaScript (ES6+) through practical examples and interactive coding challenges.",
             "channelTitle": "freeCodeCamp.org",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/PkZNo7MFNFg/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/PkZNo7MFNFg/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "8900000"},
         "contentDetails": {"duration": "PT7H45M12S"},
@@ -75,7 +81,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "React Course - Beginner's Tutorial for React JavaScript",
             "description": "Master React with functional components, hooks, props, and modern state management.",
             "channelTitle": "freeCodeCamp.org",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/bMknfKXIFA8/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/bMknfKXIFA8/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "4200000"},
         "contentDetails": {"duration": "PT11H55M27S"},
@@ -87,11 +95,20 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "Algorithms and Data Structures Tutorial - Full Course",
             "description": "Comprehensive guide to sorting, searching, trees, graphs, and algorithmic complexity.",
             "channelTitle": "freeCodeCamp.org",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/8hly31xKli0/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/8hly31xKli0/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "3800000"},
         "contentDetails": {"duration": "PT5H22M08S"},
-        "tags": ["algorithms", "data structures", "dsa", "leetcode", "computer science", "videos"],
+        "tags": [
+            "algorithms",
+            "data structures",
+            "dsa",
+            "leetcode",
+            "computer science",
+            "videos",
+        ],
     },
     {
         "id": {"videoId": "aircAruvnKk"},
@@ -99,7 +116,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "But what is a neural network? | Deep learning, chapter 1",
             "description": "What are the neurons, why are there layers, and what does the math underlying deep learning look like?",
             "channelTitle": "3Blue1Brown",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/aircAruvnKk/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/aircAruvnKk/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "19400000"},
         "contentDetails": {"duration": "PT19M13S"},
@@ -119,7 +138,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "Vectors, what even are they? | Essence of linear algebra, chapter 1",
             "description": "Visualizing vectors and linear combinations geometrically for mathematics and physics.",
             "channelTitle": "3Blue1Brown",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/fNk_zzaMoEs/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/fNk_zzaMoEs/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "6800000"},
         "contentDetails": {"duration": "PT9M52S"},
@@ -131,7 +152,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "Git and GitHub for Beginners - Crash Course",
             "description": "Learn Git version control, repositories, branches, merges, and GitHub collaboration.",
             "channelTitle": "freeCodeCamp.org",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/RGOj5yH7evk/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/RGOj5yH7evk/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "5600000"},
         "contentDetails": {"duration": "PT1H08M25S"},
@@ -143,7 +166,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "SQL Tutorial - Full Database Course for Beginners",
             "description": "Master relational databases, SQL queries, schemas, and database management.",
             "channelTitle": "freeCodeCamp.org",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/HXV3zeRR3h4/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/HXV3zeRR3h4/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "12000000"},
         "contentDetails": {"duration": "PT4H20M02S"},
@@ -155,7 +180,9 @@ CURATED_EDUCATIONAL_VIDEOS = [
             "title": "Machine Learning for Everybody – Full Course",
             "description": "Learn Machine Learning concepts, models, classification, regression, and practical Python implementation.",
             "channelTitle": "freeCodeCamp.org",
-            "thumbnails": {"medium": {"url": "https://i.ytimg.com/vi/i_LwzRVP7bg/mqdefault.jpg"}},
+            "thumbnails": {
+                "medium": {"url": "https://i.ytimg.com/vi/i_LwzRVP7bg/mqdefault.jpg"}
+            },
         },
         "statistics": {"viewCount": "4900000"},
         "contentDetails": {"duration": "PT3H53M14S"},
@@ -217,7 +244,10 @@ def search_videos():
     if cache_key in _video_cache:
         cached_time, cached_items = _video_cache[cache_key]
         if now - cached_time < CACHE_TTL_SECONDS:
-            return jsonify({"success": True, "items": cached_items, "cached": True}), 200
+            return (
+                jsonify({"success": True, "items": cached_items, "cached": True}),
+                200,
+            )
 
     api_key = Config.YOUTUBE_API_KEY
     if not api_key:
@@ -269,7 +299,9 @@ def search_videos():
 
         # 2. Fetch statistics and duration details for found videos
         video_ids = [
-            item["id"]["videoId"] for item in items if "id" in item and "videoId" in item["id"]
+            item["id"]["videoId"]
+            for item in items
+            if "id" in item and "videoId" in item["id"]
         ]
         if video_ids:
             stats_params = {
@@ -277,7 +309,9 @@ def search_videos():
                 "id": ",".join(video_ids),
                 "key": api_key,
             }
-            stats_resp = requests.get(YOUTUBE_VIDEOS_URL, params=stats_params, timeout=10)
+            stats_resp = requests.get(
+                YOUTUBE_VIDEOS_URL, params=stats_params, timeout=10
+            )
             if stats_resp.status_code == 200:
                 stats_data = stats_resp.json()
                 stats_map = {stat["id"]: stat for stat in stats_data.get("items", [])}

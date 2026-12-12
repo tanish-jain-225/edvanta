@@ -91,7 +91,9 @@ def validate_query_params(required_params=None):
     def decorator(f):
         @wraps(f)
         def wrapper(*args, **kwargs):
-            missing_params = [param for param in required_params if param not in request.args]
+            missing_params = [
+                param for param in required_params if param not in request.args
+            ]
             if missing_params:
                 logger.warning(
                     f"Request to {request.path} missing required query params: {missing_params}"

@@ -36,7 +36,9 @@ class LazyCollectionProxy:
         if self._collection is None:
             self._collection = self._init_fn()
             if self._collection is None:
-                raise RuntimeError("MongoDB collection not available - connection failed")
+                raise RuntimeError(
+                    "MongoDB collection not available - connection failed"
+                )
         return self._collection
 
     def __getattr__(self, name):
@@ -164,14 +166,19 @@ def load_chat_sessions():
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
 
     try:
         sessions = list(
-            chat_sessions_col.find({identifier_field: identifier}).sort("lastActivity", -1)
+            chat_sessions_col.find({identifier_field: identifier}).sort(
+                "lastActivity", -1
+            )
         )
         for session in sessions:
             fix_id(session)
@@ -217,7 +224,10 @@ def save_chat_sessions():
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -264,7 +274,10 @@ def create_chat_session():
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -319,7 +332,10 @@ def update_session_messages(session_id):
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -362,7 +378,10 @@ def delete_chat_session(session_id):
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -375,7 +394,9 @@ def delete_chat_session(session_id):
         chat_sessions_col.delete_one({"_id": oid, identifier_field: identifier})
 
         sessions = list(
-            chat_sessions_col.find({identifier_field: identifier}).sort("lastActivity", -1)
+            chat_sessions_col.find({identifier_field: identifier}).sort(
+                "lastActivity", -1
+            )
         )
         for session in sessions:
             fix_id(session)
@@ -407,7 +428,10 @@ def update_session_activity(session_id):
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -454,7 +478,10 @@ def send_message():
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -474,7 +501,9 @@ def send_message():
                     }
                 )
 
-        ai_response = get_ai_response(user_message, context="", chat_history=formatted_history)
+        ai_response = get_ai_response(
+            user_message, context="", chat_history=formatted_history
+        )
 
         if not ai_response:
             raise RuntimeError("AI response generation failed - no fallbacks available")
@@ -484,7 +513,11 @@ def send_message():
                 reply_ts = _utc_now_iso()
                 updated_history = chat_history + [
                     {"role": "user", "content": user_message, "timestamp": reply_ts},
-                    {"role": "assistant", "content": ai_response, "timestamp": reply_ts},
+                    {
+                        "role": "assistant",
+                        "content": ai_response,
+                        "timestamp": reply_ts,
+                    },
                 ]
 
                 oid = safe_object_id(session_id)
@@ -507,7 +540,12 @@ def send_message():
                     )
             except Exception as exc:
                 logger.error("Failed to update chat session with new messages: %s", exc)
-                return jsonify({"error": "Failed to update chat session with new messages"}), 500
+                return (
+                    jsonify(
+                        {"error": "Failed to update chat session with new messages"}
+                    ),
+                    500,
+                )
 
         return jsonify(
             {
@@ -554,7 +592,10 @@ def ask_question():
         ai_response = get_ai_response(question, context, chat_history)
 
         if not ai_response:
-            return jsonify({"error": "Failed to generate AI response. Please try again."}), 503
+            return (
+                jsonify({"error": "Failed to generate AI response. Please try again."}),
+                503,
+            )
 
         return jsonify(
             {

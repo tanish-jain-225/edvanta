@@ -20,7 +20,9 @@ def test_analyze_resume_invalid_extension():
     app = create_app()
     client = app.test_client()
     data = {"file": (io.BytesIO(b"dummy image bytes"), "resume.png")}
-    response = client.post("/api/resume/analyze", data=data, content_type="multipart/form-data")
+    response = client.post(
+        "/api/resume/analyze", data=data, content_type="multipart/form-data"
+    )
     assert response.status_code == 400
     data = response.get_json()
     assert "Unsupported file format" in data["error"]
@@ -58,7 +60,8 @@ def test_analyze_resume_success_pdf(mock_analyze, mock_upload):
         client = app.test_client()
 
         with patch(
-            "app.routes.resume.extract_text_from_pdf", return_value="John Doe Resume content"
+            "app.routes.resume.extract_text_from_pdf",
+            return_value="John Doe Resume content",
         ):
             data = {"file": (io.BytesIO(b"mock pdf bytes"), "resume.pdf")}
             response = client.post(
@@ -68,7 +71,10 @@ def test_analyze_resume_success_pdf(mock_analyze, mock_upload):
             assert response.status_code == 200
             res_data = response.get_json()
             assert res_data["success"] is True
-            assert res_data["file_url"] == "https://res.cloudinary.com/dummy/raw/upload/test.pdf"
+            assert (
+                res_data["file_url"]
+                == "https://res.cloudinary.com/dummy/raw/upload/test.pdf"
+            )
             assert res_data["filename"] == "resume.pdf"
             assert res_data["analysis"]["score"] == 85
             assert "React" in res_data["analysis"]["skills_found"]
@@ -91,12 +97,13 @@ def test_clean_json_string():
     assert parsed["summary"] == "This is line 1\nThis is line 2"
 
     # 2. Check valid escape sequences are preserved
-    raw_json_valid_escapes = (
-        '{\n  "feedback": "Nested \\"quote\\" and tab \\t and newline \\n and backslash \\\\"\n}'
-    )
+    raw_json_valid_escapes = '{\n  "feedback": "Nested \\"quote\\" and tab \\t and newline \\n and backslash \\\\"\n}'
     cleaned = clean_json_string(raw_json_valid_escapes)
     parsed = json.loads(cleaned)
-    assert parsed["feedback"] == 'Nested "quote" and tab \t and newline \n and backslash \\'
+    assert (
+        parsed["feedback"]
+        == 'Nested "quote" and tab \t and newline \n and backslash \\'
+    )
 
     # 3. Check invalid backslashes (like Windows file paths) are escaped
     raw_json_invalid_escapes = '{\n  "path": "C:\\Users\\Tanish\\documents",\n  "unicode_valid": "\\u2713",\n  "unicode_invalid": "\\uXXXX"\n}'
@@ -144,7 +151,9 @@ def test_analyze_resume_saves_to_db(mock_analyze, mock_upload, mock_resumes_coll
         app = create_app()
         client = app.test_client()
 
-        with patch("app.routes.resume.extract_text_from_pdf", return_value="John Doe Resume"):
+        with patch(
+            "app.routes.resume.extract_text_from_pdf", return_value="John Doe Resume"
+        ):
             data = {
                 "file": (io.BytesIO(b"mock pdf bytes"), "resume.pdf"),
                 "user_email": "test@example.com",
@@ -162,7 +171,8 @@ def test_analyze_resume_saves_to_db(mock_analyze, mock_upload, mock_resumes_coll
             assert inserted_doc["user_email"] == "test@example.com"
             assert inserted_doc["filename"] == "resume.pdf"
             assert (
-                inserted_doc["file_url"] == "https://res.cloudinary.com/dummy/raw/upload/test.pdf"
+                inserted_doc["file_url"]
+                == "https://res.cloudinary.com/dummy/raw/upload/test.pdf"
             )
 
 
@@ -192,7 +202,9 @@ def test_get_resume_history(mock_resumes_collection):
     assert res_data[0]["filename"] == "resume.pdf"
     assert res_data[0]["id"] == "60c72b2f9b1d8e1f5c8b4567"
     assert res_data[0]["created_at"] == "2026-06-14T12:00:00"
-    mock_resumes_collection.find.assert_called_once_with({"user_email": "test@example.com"})
+    mock_resumes_collection.find.assert_called_once_with(
+        {"user_email": "test@example.com"}
+    )
 
 
 @patch("app.routes.resume.resumes_collection")
@@ -224,7 +236,9 @@ def test_delete_resume_analysis(mock_resumes_collection):
 @patch("app.routes.resume.analyze_resume_text")
 def test_analyze_resume_txt_and_empty_file_handling(mock_analyze, mock_upload):
     """Test TXT resume analysis and empty file validation."""
-    mock_upload.return_value = {"secure_url": "https://res.cloudinary.com/dummy/test.txt"}
+    mock_upload.return_value = {
+        "secure_url": "https://res.cloudinary.com/dummy/test.txt"
+    }
     mock_analyze.return_value = {"success": True, "analysis": {"score": 78}}
 
     with (

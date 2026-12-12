@@ -30,7 +30,9 @@ def test_user_stats_missing_email(client):
 def test_user_stats_forbidden_idor(client):
     """Test IDOR protection when token email does not match requested email."""
     headers = {"Authorization": "Bearer dev-token-authorized@example.com"}
-    response = client.get("/api/user-stats?user_email=other@example.com", headers=headers)
+    response = client.get(
+        "/api/user-stats?user_email=other@example.com", headers=headers
+    )
     assert response.status_code == 403
     data = response.get_json()
     assert data.get("code") == "FORBIDDEN"
@@ -52,7 +54,9 @@ def test_user_stats_success(client):
         return_value=(mock_db, mock_quiz_col, mock_roadmap_col),
     ):
         headers = {"Authorization": "Bearer dev-token-test@example.com"}
-        response = client.get("/api/user-stats?user_email=test@example.com", headers=headers)
+        response = client.get(
+            "/api/user-stats?user_email=test@example.com", headers=headers
+        )
         assert response.status_code == 200
         data = response.get_json()
         assert data["active_roadmaps"] == 3
@@ -66,9 +70,13 @@ def test_user_stats_success(client):
 
 def test_user_stats_db_unavailable(client):
     """Test /api/user-stats returns 503 fallback when database is unavailable."""
-    with patch("app.routes.user_stats.get_collections", return_value=(None, None, None)):
+    with patch(
+        "app.routes.user_stats.get_collections", return_value=(None, None, None)
+    ):
         headers = {"Authorization": "Bearer dev-token-test@example.com"}
-        response = client.get("/api/user-stats?user_email=test@example.com", headers=headers)
+        response = client.get(
+            "/api/user-stats?user_email=test@example.com", headers=headers
+        )
         assert response.status_code == 503
         data = response.get_json()
         assert data["data_source"] == "fallback_no_db"
@@ -144,7 +152,9 @@ def test_user_stats_debug_forbidden_idor(client):
 
 def test_user_stats_debug_db_unavailable(client):
     """Test /api/user-stats/debug returns 503 when database is unavailable."""
-    with patch("app.routes.user_stats.get_collections", return_value=(None, None, None)):
+    with patch(
+        "app.routes.user_stats.get_collections", return_value=(None, None, None)
+    ):
         response = client.get(
             "/api/user-stats/debug?user_email=test@example.com",
             headers={"Authorization": "Bearer dev-token-test@example.com"},

@@ -13,7 +13,8 @@ def validation_app():
 
     @app.route("/test-json", methods=["POST"])
     @validate_json(
-        required_fields=["name", "age"], type_rules={"name": str, "age": int, "score": float}
+        required_fields=["name", "age"],
+        type_rules={"name": str, "age": int, "score": float},
     )
     def test_json():
         return jsonify({"success": True, "data": request.get_json()})
@@ -60,7 +61,9 @@ def test_validate_json_type_mismatch(client):
 
 def test_validate_json_int_to_float_allowed(client):
     """Test validate_json allows int for float type rules."""
-    response = client.post("/test-json", json={"name": "Alice", "age": 25, "score": 100})
+    response = client.post(
+        "/test-json", json={"name": "Alice", "age": 25, "score": 100}
+    )
     assert response.status_code == 200
     data = response.get_json()
     assert data["success"] is True

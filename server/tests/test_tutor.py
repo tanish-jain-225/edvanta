@@ -147,7 +147,12 @@ def test_tutor_history_clear_and_active_session(client):
     """Test tutor active session check, chat history pagination, and clearing history."""
     with patch(
         "app.routes.tutor.get_active_session",
-        return_value={"_id": "oid1", "session_id": "s1", "mode": "tutor", "subject": "Math"},
+        return_value={
+            "_id": "oid1",
+            "session_id": "s1",
+            "mode": "tutor",
+            "subject": "Math",
+        },
     ):
         resp = client.get("/api/tutor/session/active?userEmail=test@example.com")
         assert resp.status_code == 200
@@ -179,12 +184,18 @@ def test_tutor_history_clear_and_active_session(client):
     assert no_confirm.status_code == 400
 
 
-@patch("app.routes.tutor.get_tutor_response", side_effect=RuntimeError("Quota exceeded"))
+@patch(
+    "app.routes.tutor.get_tutor_response", side_effect=RuntimeError("Quota exceeded")
+)
 def test_tutor_ask_graceful_fallback_without_extra_ai_call(mock_tutor, client):
     """Test tutor_ask returns graceful fallback message when AI raises."""
     resp = client.post(
         "/api/tutor/ask",
-        json={"prompt": "Explain calculus", "subject": "math", "userEmail": "test@example.com"},
+        json={
+            "prompt": "Explain calculus",
+            "subject": "math",
+            "userEmail": "test@example.com",
+        },
     )
     assert resp.status_code == 200
     data = resp.get_json()

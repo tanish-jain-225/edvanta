@@ -34,8 +34,12 @@ def test_optimize_for_voice_replaces_markdown_and_abbreviations():
 
 def test_get_fallback_response_subjects():
     """Verify fallback templates exist for specialized subjects and general."""
-    assert "mathematical" in ai_utils._get_fallback_response("integrals", {"subject": "math"})
-    assert "coding" in ai_utils._get_fallback_response("loops", {"subject": "programming"})
+    assert "mathematical" in ai_utils._get_fallback_response(
+        "integrals", {"subject": "math"}
+    )
+    assert "coding" in ai_utils._get_fallback_response(
+        "loops", {"subject": "programming"}
+    )
     assert "science" in ai_utils._get_fallback_response("atoms", {"subject": "science"})
     assert "reliable educational" in ai_utils._get_fallback_response("anything")
 
@@ -81,7 +85,9 @@ def test_generate_ai_response_success_and_safety_filters():
 
     # Safety filter for roadmap returns structured failure for fallback
     safety_candidate = SimpleNamespace(finish_reason=3)
-    mock_model.generate_content.return_value = SimpleNamespace(candidates=[safety_candidate])
+    mock_model.generate_content.return_value = SimpleNamespace(
+        candidates=[safety_candidate]
+    )
     with patch("app.utils.ai_utils.get_ai_model", return_value=mock_model):
         res = ai_utils.generate_ai_response("test", ai_type="roadmap")
         assert res["success"] is False
@@ -153,7 +159,12 @@ def test_chat_and_session_db_helpers():
     mock_col = MagicMock()
     mock_col.insert_one.return_value = SimpleNamespace(inserted_id="msg-id-1")
     mock_col.find.return_value.sort.return_value.limit.return_value = [
-        {"content": "Hi", "is_ai": False, "timestamp": "2026-01-01T00:00:00Z", "session_id": "s1"}
+        {
+            "content": "Hi",
+            "is_ai": False,
+            "timestamp": "2026-01-01T00:00:00Z",
+            "session_id": "s1",
+        }
     ]
     mock_col.delete_many.return_value = SimpleNamespace(deleted_count=2)
     mock_col.find_one.return_value = {"_id": "abc", "session_id": "s1"}
@@ -167,7 +178,9 @@ def test_chat_and_session_db_helpers():
         assert history[0]["content"] == "Hi"
 
         assert ai_utils.clear_chat_history("u@example.com", "s1") is True
-        assert ai_utils.save_active_session("u@example.com", {"session_id": "s1"}) is True
+        assert (
+            ai_utils.save_active_session("u@example.com", {"session_id": "s1"}) is True
+        )
         session = ai_utils.get_active_session("u@example.com")
         assert session["id"] == "abc"
         assert ai_utils.end_active_session("u@example.com") is True

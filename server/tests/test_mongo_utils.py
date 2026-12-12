@@ -58,7 +58,9 @@ def test_connect_to_mongodb_real_function():
             patch.object(reloaded.Config, "IS_SERVERLESS", False),
             patch.object(reloaded, "MongoClient", return_value=mock_client),
         ):
-            client, db, col = reloaded.connect_to_mongodb("MONGODB_QUIZ_COLLECTION", "fallback")
+            client, db, col = reloaded.connect_to_mongodb(
+                "MONGODB_QUIZ_COLLECTION", "fallback"
+            )
             assert client is mock_client
             assert db is mock_db
             assert col == reloaded.Config.MONGODB_QUIZ_COLLECTION
@@ -69,7 +71,9 @@ def test_connect_to_mongodb_real_function():
         with (
             patch.object(reloaded.Config, "MONGODB_URI", "mongodb://localhost:27017/"),
             patch.object(reloaded.Config, "IS_SERVERLESS", False),
-            patch.object(reloaded, "MongoClient", side_effect=RuntimeError("conn refused")),
+            patch.object(
+                reloaded, "MongoClient", side_effect=RuntimeError("conn refused")
+            ),
             patch("time.sleep"),
         ):
             assert reloaded.get_mongo_client() is None

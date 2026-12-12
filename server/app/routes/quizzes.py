@@ -64,7 +64,9 @@ def generate_quiz():
         raw_topic = data.get("topic", "")
         topic = raw_topic.strip() if isinstance(raw_topic, str) else ""
         raw_difficulty = data.get("difficulty", "medium")
-        difficulty = raw_difficulty.lower() if isinstance(raw_difficulty, str) else "medium"
+        difficulty = (
+            raw_difficulty.lower() if isinstance(raw_difficulty, str) else "medium"
+        )
         num_questions = data.get("numberOfQuestions", 10)
 
         if not topic:
@@ -79,7 +81,10 @@ def generate_quiz():
             or num_questions < 5
             or num_questions > 20
         ):
-            return jsonify({"error": "Number of questions must be between 5 and 20"}), 400
+            return (
+                jsonify({"error": "Number of questions must be between 5 and 20"}),
+                400,
+            )
 
         quiz_data = create_quiz(topic, difficulty, num_questions)
         if not quiz_data:
@@ -156,7 +161,9 @@ def manage_quizzes():
                 return jsonify({"error": "Invalid quiz data"}), 400
 
             auth_email = _get_authenticated_email()
-            user_email = quiz_data.get("user_email") or auth_email or "anonymous@example.com"
+            user_email = (
+                quiz_data.get("user_email") or auth_email or "anonymous@example.com"
+            )
             if not verify_user_ownership(user_email):
                 return (
                     jsonify(
@@ -351,7 +358,9 @@ def quiz_history_endpoint():
             if qh_col is None:
                 return jsonify([])
 
-            history_cursor = qh_col.find({"user_email": user_email}).sort("completedAt", -1)
+            history_cursor = qh_col.find({"user_email": user_email}).sort(
+                "completedAt", -1
+            )
             history_list = []
 
             for entry in history_cursor:
@@ -401,7 +410,9 @@ def quiz_history_endpoint():
                 "totalQuestions": data.get("totalQuestions", 0),
                 "correctAnswers": data.get("correctAnswers", 0),
                 "percentage": data.get("percentage", 0),
-                "completedAt": data.get("completedAt", datetime.now(timezone.utc).isoformat()),
+                "completedAt": data.get(
+                    "completedAt", datetime.now(timezone.utc).isoformat()
+                ),
                 "timeTaken": data.get("timeTaken", "Not tracked"),
                 "user_email": user_email,
                 "user_uid": data.get("userUid") or data.get("user_uid"),

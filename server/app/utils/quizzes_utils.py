@@ -3,7 +3,9 @@
 from .ai_utils import generate_quiz_content
 
 
-def create_quiz(topic: str, difficulty: str = "medium", num_questions: int = 10) -> dict:
+def create_quiz(
+    topic: str, difficulty: str = "medium", num_questions: int = 10
+) -> dict:
     """Create a structured quiz dictionary using the centralized AI system."""
     result = generate_quiz_content(topic, difficulty, num_questions)
 

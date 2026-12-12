@@ -3,7 +3,11 @@
 import pytest
 
 from app import create_app
-from app.middleware.auth import _get_unverified_jwt_claims, verify_token, verify_user_ownership
+from app.middleware.auth import (
+    _get_unverified_jwt_claims,
+    verify_token,
+    verify_user_ownership,
+)
 
 
 @pytest.fixture
@@ -45,7 +49,11 @@ def test_get_unverified_jwt_claims():
     import base64
     import json
 
-    header = base64.urlsafe_b64encode(json.dumps({"alg": "RS256"}).encode()).decode().rstrip("=")
+    header = (
+        base64.urlsafe_b64encode(json.dumps({"alg": "RS256"}).encode())
+        .decode()
+        .rstrip("=")
+    )
     payload = (
         base64.urlsafe_b64encode(
             json.dumps({"aud": "edvanta-test", "email": "test@example.com"}).encode()

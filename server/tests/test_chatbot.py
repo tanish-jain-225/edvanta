@@ -118,7 +118,9 @@ def test_delete_chat_session(mock_col, client):
 def test_invalid_session_id_handling(client):
     """Test that invalid session IDs return 400 Bad Request instead of 500 error."""
     # Test delete with invalid hex/non-ObjectId string
-    resp1 = client.delete("/api/chat/deleteChat/invalid-id-123?userEmail=test@example.com")
+    resp1 = client.delete(
+        "/api/chat/deleteChat/invalid-id-123?userEmail=test@example.com"
+    )
     assert resp1.status_code == 400
     assert "Invalid session ID" in resp1.get_json()["error"]
 
@@ -133,7 +135,9 @@ def test_invalid_session_id_handling(client):
 
 @patch("app.routes.chatbot.chat_sessions_col")
 @patch("app.routes.chatbot.get_tutor_response")
-def test_send_message_supports_snake_case_session_id_and_legacy_ask(mock_tutor, mock_col, client):
+def test_send_message_supports_snake_case_session_id_and_legacy_ask(
+    mock_tutor, mock_col, client
+):
     """Verify /api/chat/message accepts session_id and /api/chat/ask works."""
     mock_tutor.return_value = {"success": True, "response": "DP uses memoization."}
 
@@ -174,7 +178,10 @@ def test_save_update_and_activity_routes(mock_col, client):
 
     upd_resp = client.put(
         "/api/chat/updateMessages/60c72b2f9b1d8e1f5c8b4568/messages",
-        json={"userEmail": "test@example.com", "messages": [{"role": "user", "content": "Hi"}]},
+        json={
+            "userEmail": "test@example.com",
+            "messages": [{"role": "user", "content": "Hi"}],
+        },
     )
     assert upd_resp.status_code == 200
     assert upd_resp.get_json()["success"] is True

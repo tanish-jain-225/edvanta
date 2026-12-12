@@ -28,8 +28,12 @@ class Config:
     IS_AWS_LAMBDA = "AWS_LAMBDA_FUNCTION_NAME" in os.environ
     IS_HEROKU = "DYNO" in os.environ
     IS_NETLIFY = os.getenv("NETLIFY") == "true"
-    IS_GOOGLE_CLOUD = "GOOGLE_CLOUD_PROJECT" in os.environ or "GAE_APPLICATION" in os.environ
-    IS_SERVERLESS = any([IS_VERCEL, IS_AWS_LAMBDA, IS_HEROKU, IS_NETLIFY, IS_GOOGLE_CLOUD])
+    IS_GOOGLE_CLOUD = (
+        "GOOGLE_CLOUD_PROJECT" in os.environ or "GAE_APPLICATION" in os.environ
+    )
+    IS_SERVERLESS = any(
+        [IS_VERCEL, IS_AWS_LAMBDA, IS_HEROKU, IS_NETLIFY, IS_GOOGLE_CLOUD]
+    )
 
     # Flask core settings
     SECRET_KEY = os.getenv("SECRET_KEY", "edvanta-dev-secret-key")
@@ -84,14 +88,20 @@ class Config:
 
     # Collection names
     MONGODB_QUIZ_COLLECTION = os.getenv("MONGODB_QUIZ_COLLECTION", "quizzes")
-    MONGODB_QUIZ_HISTORY_COLLECTION = os.getenv("MONGODB_QUIZ_HISTORY_COLLECTION", "quiz_history")
+    MONGODB_QUIZ_HISTORY_COLLECTION = os.getenv(
+        "MONGODB_QUIZ_HISTORY_COLLECTION", "quiz_history"
+    )
     MONGODB_CHAT_COLLECTION = os.getenv("MONGODB_CHAT_COLLECTION", "chat_sessions")
-    MONGODB_VOICE_CHAT_COLLECTION = os.getenv("MONGODB_VOICE_CHAT_COLLECTION", "voice_chats")
+    MONGODB_VOICE_CHAT_COLLECTION = os.getenv(
+        "MONGODB_VOICE_CHAT_COLLECTION", "voice_chats"
+    )
     MONGODB_ACTIVE_SESSIONS_COLLECTION = os.getenv(
         "MONGODB_ACTIVE_SESSIONS_COLLECTION", "active_sessions"
     )
     MONGODB_ROADMAP_COLLECTION = os.getenv("MONGODB_ROADMAP_COLLECTION", "roadmaps")
-    MONGODB_USER_STATS_COLLECTION = os.getenv("MONGODB_USER_STATS_COLLECTION", "user_stats")
+    MONGODB_USER_STATS_COLLECTION = os.getenv(
+        "MONGODB_USER_STATS_COLLECTION", "user_stats"
+    )
     MONGODB_RESUME_COLLECTION = os.getenv("MONGODB_RESUME_COLLECTION", "resumes")
 
     # Cloudinary Configuration

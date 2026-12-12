@@ -73,7 +73,9 @@ def get_mongo_client() -> Optional[MongoClient]:
                     logger.debug("Reusing existing MongoDB connection")
                     return _mongo_client_cache
                 except Exception as e:
-                    logger.info(f"Cached MongoDB connection expired: {e}, reconnecting...")
+                    logger.info(
+                        f"Cached MongoDB connection expired: {e}, reconnecting..."
+                    )
                     _mongo_client_cache = None
 
             client = MongoClient(connection_string, **client_kwargs)
@@ -85,12 +87,16 @@ def get_mongo_client() -> Optional[MongoClient]:
 
             return client
         except Exception as e:
-            logger.warning(f"MongoDB connection attempt {attempt + 1}/{max_retries} failed: {e}")
+            logger.warning(
+                f"MongoDB connection attempt {attempt + 1}/{max_retries} failed: {e}"
+            )
             if attempt < max_retries - 1:
                 time.sleep(retry_delay)
                 retry_delay *= 2
             else:
-                logger.error(f"Failed to connect to MongoDB after {max_retries} attempts: {e}")
+                logger.error(
+                    f"Failed to connect to MongoDB after {max_retries} attempts: {e}"
+                )
                 return None
 
 

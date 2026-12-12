@@ -44,7 +44,9 @@ def tutor_ask():
     is_voice_input = data.get("isVoiceInput", True)
     user_email = data.get("userEmail") or data.get("user_email")
     session_id = data.get("sessionId") or data.get("session_id")
-    conversation_history = data.get("conversationHistory") or data.get("conversation_history", [])
+    conversation_history = data.get("conversationHistory") or data.get(
+        "conversation_history", []
+    )
     if not isinstance(conversation_history, list):
         conversation_history = []
 
@@ -52,18 +54,26 @@ def tutor_ask():
         return jsonify({"error": "Prompt is required"}), 400
 
     if not user_email:
-        return jsonify({"error": "User email is required for conversation tracking"}), 400
+        return (
+            jsonify({"error": "User email is required for conversation tracking"}),
+            400,
+        )
 
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
 
     try:
-        ai_result = get_tutor_response(prompt, subject, conversation_history=conversation_history)
+        ai_result = get_tutor_response(
+            prompt, subject, conversation_history=conversation_history
+        )
 
         if not ai_result.get("success"):
             raise RuntimeError(
@@ -135,7 +145,10 @@ def start_session():
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -164,7 +177,9 @@ def start_session():
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         session_id = f"tutor_{mode}_{subject.replace(' ', '_')}_{timestamp}"
 
-        welcome_prompt = f"Generate a welcoming message for a {mode} session about {subject}"
+        welcome_prompt = (
+            f"Generate a welcoming message for a {mode} session about {subject}"
+        )
         welcome_result = get_tutor_response(welcome_prompt, subject)
         welcome_message = welcome_result.get(
             "response", f"Welcome to your {mode} session about {subject}!"
@@ -229,12 +244,18 @@ def end_session():
         return jsonify({"error": "Session ID is required"}), 400
 
     if not user_email:
-        return jsonify({"error": "User email is required for conversation tracking"}), 400
+        return (
+            jsonify({"error": "User email is required for conversation tracking"}),
+            400,
+        )
 
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -280,12 +301,18 @@ def toggle_voice():
         return jsonify({"error": "Session ID is required"}), 400
 
     if not user_email:
-        return jsonify({"error": "User email is required for conversation tracking"}), 400
+        return (
+            jsonify({"error": "User email is required for conversation tracking"}),
+            400,
+        )
 
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -314,7 +341,10 @@ def check_active_session():
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -378,7 +408,10 @@ def get_chat_history_endpoint():
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -386,7 +419,9 @@ def get_chat_history_endpoint():
     try:
         messages = get_chat_history(user_email, limit + offset, session_id)
         total_messages = len(messages)
-        sliced_messages = messages[offset : offset + limit] if offset < total_messages else []
+        sliced_messages = (
+            messages[offset : offset + limit] if offset < total_messages else []
+        )
 
         return jsonify(
             {
@@ -434,7 +469,10 @@ def clear_chat_history_endpoint():
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -446,7 +484,9 @@ def clear_chat_history_endpoint():
         success = clear_chat_history(user_email, session_id)
 
         if success:
-            session_msg = f"for session {session_id}" if session_id else "for all sessions"
+            session_msg = (
+                f"for session {session_id}" if session_id else "for all sessions"
+            )
             return jsonify(
                 {
                     "success": True,
@@ -535,7 +575,10 @@ def optimize_for_voice_output():
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )

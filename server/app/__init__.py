@@ -70,23 +70,29 @@ def _parse_allowed_origins(raw_origins) -> list[str]:
 def create_app() -> Flask:
     """Create and configure the Flask application."""
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(Config())
 
     setup_logging(app)
 
     allowed_origins = _parse_allowed_origins(
         app.config.get("ALLOWED_ORIGINS", Config.ALLOWED_ORIGINS)
     )
-    CORS(app, resources={r"/*": {"origins": allowed_origins}}, supports_credentials=True)
+    CORS(
+        app, resources={r"/*": {"origins": allowed_origins}}, supports_credentials=True
+    )
 
     blueprints_to_register = [
         (
             "chatbot",
-            lambda: __import__("app.routes.chatbot", fromlist=["chatbot_bp"]).chatbot_bp,
+            lambda: __import__(
+                "app.routes.chatbot", fromlist=["chatbot_bp"]
+            ).chatbot_bp,
         ),
         (
             "quizzes",
-            lambda: __import__("app.routes.quizzes", fromlist=["quizzes_bp"]).quizzes_bp,
+            lambda: __import__(
+                "app.routes.quizzes", fromlist=["quizzes_bp"]
+            ).quizzes_bp,
         ),
         (
             "tutor",
@@ -94,11 +100,15 @@ def create_app() -> Flask:
         ),
         (
             "roadmap",
-            lambda: __import__("app.routes.roadmap", fromlist=["roadmap_bp"]).roadmap_bp,
+            lambda: __import__(
+                "app.routes.roadmap", fromlist=["roadmap_bp"]
+            ).roadmap_bp,
         ),
         (
             "user_stats",
-            lambda: __import__("app.routes.user_stats", fromlist=["user_stats_bp"]).user_stats_bp,
+            lambda: __import__(
+                "app.routes.user_stats", fromlist=["user_stats_bp"]
+            ).user_stats_bp,
         ),
         (
             "resume",
@@ -139,7 +149,8 @@ def create_app() -> Flask:
             ),
             "total_blueprints": len(registered_blueprints),
             "mongodb_uri_configured": bool(
-                config.MONGODB_URI and config.MONGODB_URI != "mongodb://localhost:27017/"
+                config.MONGODB_URI
+                and config.MONGODB_URI != "mongodb://localhost:27017/"
             ),
             "mongodb_connected": is_mongodb_connected(),
         }
@@ -168,7 +179,8 @@ def create_app() -> Flask:
                 {
                     "gemini_api_configured": bool(config.GEMINI_API_KEY),
                     "mongodb_configured": bool(
-                        config.MONGODB_URI and config.MONGODB_URI != "mongodb://localhost:27017/"
+                        config.MONGODB_URI
+                        and config.MONGODB_URI != "mongodb://localhost:27017/"
                     ),
                     "environment": config.ENV,
                     "debug_mode": config.DEBUG,
@@ -200,7 +212,9 @@ def create_app() -> Flask:
         elif "*" in allowed_list:
             response.headers["Access-Control-Allow-Origin"] = "*"
 
-        response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type,Authorization")
+        response.headers.setdefault(
+            "Access-Control-Allow-Headers", "Content-Type,Authorization"
+        )
         response.headers.setdefault(
             "Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS,PATCH"
         )
@@ -208,7 +222,9 @@ def create_app() -> Flask:
         # Baseline HTTP security headers
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
-        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Referrer-Policy", "strict-origin-when-cross-origin"
+        )
 
         return response
 

@@ -111,10 +111,14 @@ def get_user_stats():
         ]
 
         skills_result = list(r_col.aggregate(skills_pipeline))
-        unique_skills_count = skills_result[0].get("unique_skills_count", 0) if skills_result else 0
+        unique_skills_count = (
+            skills_result[0].get("unique_skills_count", 0) if skills_result else 0
+        )
 
         quizzes_made_count = q_col.count_documents({"user_email": user_email})
-        estimated_learning_minutes = (quizzes_made_count * 12) + (unique_skills_count * 15)
+        estimated_learning_minutes = (quizzes_made_count * 12) + (
+            unique_skills_count * 15
+        )
 
         return (
             jsonify(
@@ -239,7 +243,9 @@ def debug_user_stats():
                     "quizzes": {
                         "count": quiz_count,
                         "has_sample": quiz_sample is not None,
-                        "sample_fields": list(quiz_sample.keys()) if quiz_sample else [],
+                        "sample_fields": (
+                            list(quiz_sample.keys()) if quiz_sample else []
+                        ),
                     },
                 }
             ),

@@ -18,7 +18,11 @@ logger = logging.getLogger(__name__)
 
 resume_bp = Blueprint("resume", __name__)
 
-if Config.CLOUDINARY_CLOUD_NAME and Config.CLOUDINARY_API_KEY and Config.CLOUDINARY_API_SECRET:
+if (
+    Config.CLOUDINARY_CLOUD_NAME
+    and Config.CLOUDINARY_API_KEY
+    and Config.CLOUDINARY_API_SECRET
+):
     cloudinary.config(
         cloud_name=Config.CLOUDINARY_CLOUD_NAME,
         api_key=Config.CLOUDINARY_API_KEY,
@@ -41,7 +45,9 @@ def get_resumes_collection():
             client, db, _ = connect_to_mongodb()
             if db is not None:
                 resumes_collection = db[Config.MONGODB_RESUME_COLLECTION]
-                logger.info(f"Resume MongoDB connected successfully to {Config.MONGODB_DB_NAME}")
+                logger.info(
+                    f"Resume MongoDB connected successfully to {Config.MONGODB_DB_NAME}"
+                )
         except Exception as exc:
             logger.warning(f"Resume MongoDB connection failed: {exc!s}")
     return resumes_collection
@@ -91,7 +97,10 @@ def analyze_resume():
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -116,15 +125,27 @@ def analyze_resume():
         except Exception as exc:
             return jsonify({"error": f"Failed to parse text file: {exc!s}"}), 400
     else:
-        return jsonify({"error": "Unsupported file format. Please upload a PDF or TXT file."}), 400
+        return (
+            jsonify(
+                {"error": "Unsupported file format. Please upload a PDF or TXT file."}
+            ),
+            400,
+        )
 
     if not resume_text.strip():
         return jsonify({"error": "The uploaded file contains no readable text."}), 400
 
     if not (
-        Config.CLOUDINARY_CLOUD_NAME and Config.CLOUDINARY_API_KEY and Config.CLOUDINARY_API_SECRET
+        Config.CLOUDINARY_CLOUD_NAME
+        and Config.CLOUDINARY_API_KEY
+        and Config.CLOUDINARY_API_SECRET
     ):
-        return jsonify({"error": "Cloudinary credentials are not configured on the server."}), 500
+        return (
+            jsonify(
+                {"error": "Cloudinary credentials are not configured on the server."}
+            ),
+            500,
+        )
 
     try:
         file_stream = io.BytesIO(file_bytes)
@@ -149,7 +170,9 @@ def analyze_resume():
         analysis_result = analyze_resume_text(resume_text)
         if not analysis_result.get("success"):
             return (
-                jsonify({"error": f"Gemini analysis failed: {analysis_result.get('error')}"}),
+                jsonify(
+                    {"error": f"Gemini analysis failed: {analysis_result.get('error')}"}
+                ),
                 500,
             )
 
@@ -178,7 +201,10 @@ def analyze_resume():
         return jsonify(response_payload), 200
     except Exception as exc:
         logger.error("Resume analysis error: %s", exc)
-        return jsonify({"error": f"An error occurred during resume analysis: {exc!s}"}), 500
+        return (
+            jsonify({"error": f"An error occurred during resume analysis: {exc!s}"}),
+            500,
+        )
 
 
 @resume_bp.route("/api/resume/history", methods=["GET"])
@@ -192,7 +218,10 @@ def get_resume_history():
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -214,7 +243,9 @@ def get_resume_history():
                     "file_url": doc.get("file_url"),
                     "analysis": doc.get("analysis"),
                     "created_at": (
-                        created_at.isoformat() if isinstance(created_at, datetime) else created_at
+                        created_at.isoformat()
+                        if isinstance(created_at, datetime)
+                        else created_at
                     ),
                 }
             )
@@ -236,7 +267,10 @@ def delete_resume_analysis(resume_id):
     if user_email and not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -252,7 +286,12 @@ def delete_resume_analysis(resume_id):
         result = col.delete_one(delete_filter)
         if result.deleted_count == 0:
             return jsonify({"error": "Resume analysis not found"}), 404
-        return jsonify({"success": True, "message": "Resume analysis deleted successfully"}), 200
+        return (
+            jsonify(
+                {"success": True, "message": "Resume analysis deleted successfully"}
+            ),
+            200,
+        )
     except Exception as exc:
         logger.error("Failed to delete resume analysis: %s", exc)
         return jsonify({"error": f"Failed to delete resume analysis: {exc!s}"}), 500

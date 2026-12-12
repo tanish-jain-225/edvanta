@@ -148,7 +148,9 @@ def test_create_quiz_utility_success():
         ],
     }
 
-    with patch("app.utils.quizzes_utils.generate_quiz_content", return_value=mock_ai_result):
+    with patch(
+        "app.utils.quizzes_utils.generate_quiz_content", return_value=mock_ai_result
+    ):
         quiz = create_quiz("Python Basics", "easy", 2)
         assert quiz["topic"] == "Python Basics"
         assert len(quiz["questions"]) == 2
@@ -206,7 +208,9 @@ def test_quiz_history_crud(mock_get_col, client):
     mock_get_col.return_value = (MagicMock(), MagicMock(), mock_qh_col)
 
     headers = {"Authorization": "Bearer dev-token-test@example.com"}
-    get_resp = client.get("/api/quiz-history?user_email=test@example.com", headers=headers)
+    get_resp = client.get(
+        "/api/quiz-history?user_email=test@example.com", headers=headers
+    )
     assert get_resp.status_code == 200
     assert len(get_resp.get_json()) == 1
 
@@ -217,7 +221,9 @@ def test_quiz_history_crud(mock_get_col, client):
     )
     assert post_resp.status_code == 201
 
-    del_resp = client.delete("/api/quiz-history?user_email=test@example.com", headers=headers)
+    del_resp = client.delete(
+        "/api/quiz-history?user_email=test@example.com", headers=headers
+    )
     assert del_resp.status_code == 200
     assert del_resp.get_json()["deleted_count"] == 1
 

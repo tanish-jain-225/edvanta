@@ -72,7 +72,10 @@ def generate_roadmap():
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -103,7 +106,9 @@ def generate_roadmap():
         else:
             _in_memory_roadmaps[roadmap_document["id"]] = roadmap_document
 
-        return jsonify({"success": True, "roadmap": _serialize_roadmap(roadmap_document.copy())})
+        return jsonify(
+            {"success": True, "roadmap": _serialize_roadmap(roadmap_document.copy())}
+        )
     except Exception as exc:
         logger.error("Roadmap generation failed: %s", exc)
         return jsonify({"error": f"Roadmap generation failed: {exc!s}"}), 500
@@ -124,7 +129,10 @@ def get_user_roadmaps():
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -166,7 +174,10 @@ def get_roadmap_by_id(roadmap_id):
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -174,7 +185,9 @@ def get_roadmap_by_id(roadmap_id):
     try:
         if db is not None and collection_name is not None:
             roadmap_collection = db[collection_name]
-            roadmap = roadmap_collection.find_one({"id": roadmap_id, "user_email": user_email})
+            roadmap = roadmap_collection.find_one(
+                {"id": roadmap_id, "user_email": user_email}
+            )
 
             if not roadmap:
                 return jsonify({"error": "Roadmap not found or access denied"}), 404
@@ -200,17 +213,29 @@ def get_roadmap_by_id(roadmap_id):
                         {"id": roadmap_id, "user_email": user_email}
                     )
                     return (
-                        jsonify({"success": True, "roadmap": _serialize_roadmap(updated_doc)}),
+                        jsonify(
+                            {
+                                "success": True,
+                                "roadmap": _serialize_roadmap(updated_doc),
+                            }
+                        ),
                         200,
                     )
 
-                return jsonify({"success": True, "message": "No changes were made"}), 200
+                return (
+                    jsonify({"success": True, "message": "No changes were made"}),
+                    200,
+                )
 
             if request.method == "DELETE":
-                result = roadmap_collection.delete_one({"id": roadmap_id, "user_email": user_email})
+                result = roadmap_collection.delete_one(
+                    {"id": roadmap_id, "user_email": user_email}
+                )
                 if result.deleted_count > 0:
                     return (
-                        jsonify({"success": True, "message": "Roadmap deleted successfully"}),
+                        jsonify(
+                            {"success": True, "message": "Roadmap deleted successfully"}
+                        ),
                         200,
                     )
                 return jsonify({"error": "Failed to delete roadmap"}), 500
@@ -220,7 +245,10 @@ def get_roadmap_by_id(roadmap_id):
         # In-memory fallback store
         target = None
         for roadmap in _in_memory_roadmaps.values():
-            if roadmap.get("id") == roadmap_id and roadmap.get("user_email") == user_email:
+            if (
+                roadmap.get("id") == roadmap_id
+                and roadmap.get("user_email") == user_email
+            ):
                 target = roadmap
                 break
 
@@ -238,11 +266,19 @@ def get_roadmap_by_id(roadmap_id):
                 return jsonify({"error": "No update payload provided"}), 400
             target["updated_at"] = datetime.now(timezone.utc)
             _in_memory_roadmaps[target.get("id")] = target
-            return jsonify({"success": True, "roadmap": _serialize_roadmap(target.copy())}), 200
+            return (
+                jsonify(
+                    {"success": True, "roadmap": _serialize_roadmap(target.copy())}
+                ),
+                200,
+            )
 
         if request.method == "DELETE":
             _in_memory_roadmaps.pop(target.get("id"), None)
-            return jsonify({"success": True, "message": "Roadmap deleted successfully"}), 200
+            return (
+                jsonify({"success": True, "message": "Roadmap deleted successfully"}),
+                200,
+            )
 
         return jsonify(_serialize_roadmap(target.copy()))
 
@@ -266,7 +302,10 @@ def download_roadmap(roadmap_id):
     if not verify_user_ownership(user_email):
         return (
             jsonify(
-                {"error": "Forbidden: Access denied to requested user data", "code": "FORBIDDEN"}
+                {
+                    "error": "Forbidden: Access denied to requested user data",
+                    "code": "FORBIDDEN",
+                }
             ),
             403,
         )
@@ -274,7 +313,9 @@ def download_roadmap(roadmap_id):
     try:
         if db is not None and collection_name is not None:
             roadmap_collection = db[collection_name]
-            roadmap = roadmap_collection.find_one({"id": roadmap_id, "user_email": user_email})
+            roadmap = roadmap_collection.find_one(
+                {"id": roadmap_id, "user_email": user_email}
+            )
         else:
             roadmap = _in_memory_roadmaps.get(roadmap_id)
             if roadmap and roadmap.get("user_email") != user_email:
@@ -286,7 +327,13 @@ def download_roadmap(roadmap_id):
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import mm
-        from reportlab.platypus import ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer
+        from reportlab.platypus import (
+            ListFlowable,
+            ListItem,
+            Paragraph,
+            SimpleDocTemplate,
+            Spacer,
+        )
 
         title_text = str(roadmap.get("title") or "Learning Roadmap")
         description_text = str(roadmap.get("description") or "")
@@ -308,7 +355,11 @@ def download_roadmap(roadmap_id):
             "Title", parent=styles["Heading1"], fontSize=18, leading=22, spaceAfter=6
         )
         h2 = ParagraphStyle(
-            "Section", parent=styles["Heading2"], fontSize=13, spaceBefore=12, spaceAfter=6
+            "Section",
+            parent=styles["Heading2"],
+            fontSize=13,
+            spaceBefore=12,
+            spaceAfter=6,
         )
         normal = styles["BodyText"]
 
@@ -322,7 +373,9 @@ def download_roadmap(roadmap_id):
             story.append(Spacer(1, 12))
 
         if roadmap.get("duration_weeks"):
-            story.append(Paragraph(f"Target Duration: {roadmap['duration_weeks']} weeks", normal))
+            story.append(
+                Paragraph(f"Target Duration: {roadmap['duration_weeks']} weeks", normal)
+            )
             story.append(Spacer(1, 6))
 
         if roadmap.get("created_at"):
@@ -351,11 +404,15 @@ def download_roadmap(roadmap_id):
             if node_desc:
                 story.append(Paragraph(html.escape(node_desc), normal))
             if node.get("recommended_weeks"):
-                story.append(Paragraph(f"Recommended weeks: {node['recommended_weeks']}", normal))
+                story.append(
+                    Paragraph(f"Recommended weeks: {node['recommended_weeks']}", normal)
+                )
             resources = node.get("resources") or []
             if resources:
                 story.append(Paragraph("Resources:", normal))
-                bullets = [ListItem(Paragraph(html.escape(str(r)), normal)) for r in resources]
+                bullets = [
+                    ListItem(Paragraph(html.escape(str(r)), normal)) for r in resources
+                ]
                 story.append(ListFlowable(bullets, bulletType="bullet", leftIndent=12))
             story.append(Spacer(1, 12))
 
@@ -364,8 +421,12 @@ def download_roadmap(roadmap_id):
             story.append(Paragraph("Skill Dependencies:", h2))
             story.append(Spacer(1, 6))
             for edge in edges:
-                from_node = next((n for n in nodes if n.get("id") == edge.get("from")), None)
-                to_node = next((n for n in nodes if n.get("id") == edge.get("to")), None)
+                from_node = next(
+                    (n for n in nodes if n.get("id") == edge.get("from")), None
+                )
+                to_node = next(
+                    (n for n in nodes if n.get("id") == edge.get("to")), None
+                )
                 if from_node and to_node:
                     from_title = html.escape(str(from_node.get("title") or ""))
                     to_title = html.escape(str(to_node.get("title") or ""))

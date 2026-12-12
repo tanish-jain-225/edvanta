@@ -100,7 +100,8 @@ server/
 ├── app.py                   # Local development entry point
 ├── requirements.txt         # Production dependencies (Vercel optimized <250MB)
 ├── requirements-dev.txt     # Testing and development dependencies (pytest, cov, ruff, black)
-├── pyproject.toml           # Ruff and Black lint/formatting configuration
+├── ruff.toml                # Ruff linter configuration
+├── .python-version          # Pinned Python version for Vercel serverless
 ├── runtime.txt              # Python runtime version
 ├── vercel.json              # Vercel serverless configuration
 ├── pytest.ini               # Pytest async and discovery configuration

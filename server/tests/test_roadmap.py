@@ -215,7 +215,9 @@ def test_download_roadmap_pdf_success_and_missing(mock_connect, client):
     assert resp.mimetype == "application/pdf"
     assert resp.data.startswith(b"%PDF")
 
-    resp_404 = client.get("/api/roadmap/download/missing-id?user_email=test@example.com")
+    resp_404 = client.get(
+        "/api/roadmap/download/missing-id?user_email=test@example.com"
+    )
     assert resp_404.status_code == 404
 
 

@@ -41,7 +41,9 @@ def test_videos_search_success(mock_get):
                     "title": "Learn Python in 10 Minutes",
                     "description": "A quick Python tutorial.",
                     "thumbnails": {
-                        "medium": {"url": "https://img.youtube.com/vi/test_video_123/mqdefault.jpg"}
+                        "medium": {
+                            "url": "https://img.youtube.com/vi/test_video_123/mqdefault.jpg"
+                        }
                     },
                 },
             }
