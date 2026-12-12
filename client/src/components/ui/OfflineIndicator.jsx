@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Wifi, WifiOff } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { processSyncQueue } from '../../lib/offlineStorage';
@@ -7,35 +7,38 @@ import { db } from '../../lib/firebase';
 
 /**
  * Floating Offline Indicator
- * Simple indicator that shows at bottom-right when offline
+ * Shows at bottom-right when offline, and briefly when reconnecting online.
  */
 export default function OfflineIndicator() {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const initialOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+  const [isOnline, setIsOnline] = useState(initialOnline);
+  const [showOnline, setShowOnline] = useState(false);
+  const wasOfflineRef = useRef(!initialOnline);
   const { user } = useAuth();
 
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
       enableNetwork(db).catch((err) => {
-        console.error("Error enabling Firestore network:", err);
+        console.error('Error enabling Firestore network:', err);
       });
     };
 
     const handleOffline = () => {
+      wasOfflineRef.current = true;
       setIsOnline(false);
       disableNetwork(db).catch((err) => {
-        console.error("Error disabling Firestore network:", err);
+        console.error('Error disabling Firestore network:', err);
       });
     };
 
-    // Set initial network state for Firestore based on current connectivity
-    if (!navigator.onLine) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
       disableNetwork(db).catch((err) => {
-        console.error("Error disabling Firestore network on init:", err);
+        console.error('Error disabling Firestore network on init:', err);
       });
     } else {
       enableNetwork(db).catch((err) => {
-        console.error("Error enabling Firestore network on init:", err);
+        console.error('Error enabling Firestore network on init:', err);
       });
     }
 
@@ -55,11 +58,10 @@ export default function OfflineIndicator() {
     }
   }, [isOnline, user?.email]);
 
-  // Only show when offline or just came back online (for 3 seconds)
-  const [showOnline, setShowOnline] = useState(false);
-
+  // Show "Online Mode" toast briefly only when recovering from an offline state
   useEffect(() => {
-    if (isOnline && !navigator.onLine === false) {
+    if (isOnline && wasOfflineRef.current) {
+      wasOfflineRef.current = false;
       setShowOnline(true);
       const timer = setTimeout(() => setShowOnline(false), 3000);
       return () => clearTimeout(timer);

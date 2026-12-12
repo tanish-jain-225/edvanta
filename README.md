@@ -110,14 +110,15 @@ edvanta/
 │   │   │       ├── VisualContent.jsx # YouTube API video explorer
 │   │   │       └── ResumeAnalysis.jsx # AI-powered resume analysis
 │   │   ├── hooks/                   # Custom React hooks
-│   │   │   ├── useAuth.js, useResponsive.js, helper.js
+│   │   │   ├── useAuth.js, useChat.js, useResponsive.js, helper.js
 │   │   └── lib/                     # Core utilities & testing
 │   │       ├── api.js               # Centralized API client & useAPICall hook
-│   │       ├── offlineStorage.js    # IndexedDB/localStorage offline sync engine
+│   │       ├── offlineStorage.js    # LocalStorage offline sync engine
+│   │       ├── pwa.js               # Service Worker registration helper
 │   │       ├── firebase.js          # Firebase configuration
 │   │       ├── utils.js             # Helper functions
 │   │       └── *.test.js            # Vitest unit test suites
-│   ├── public/                      # Static assets (manifest.json, icons)
+│   ├── public/                      # Static assets (manifest.json, sw.js, icons)
 │   ├── package.json, vite.config.ts, tailwind.config.js
 │   └── .env.example                 # Environment template with full docs
 └── server/                          # Flask Backend API
@@ -263,8 +264,7 @@ See `client/.env.example` for:
 | `PUT` | `/api/chat/updateMessages/{session_id}/messages` | Update messages inside a chat session |
 | `DELETE` | `/api/chat/deleteChat/{session_id}` | Delete a chat session |
 | `PATCH` | `/api/chat/updateActivity/{session_id}/activity` | Update the last activity timestamp |
-| `POST` | `/api/chat` | Legacy single-message chatbot fallback endpoint |
-| `GET` | `/api/chat/history/{user_email}` | Legacy chat history retrieval |
+| `POST` | `/api/chat/ask` | Legacy single-message chatbot endpoint |
 
 ### AI Quizzes
 | Method | Endpoint | Description |
@@ -326,7 +326,7 @@ See `client/.env.example` for:
 ## 🛠️ Technology Stack
 
 <!-- Tech badges -->
-[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=white)](https://reactjs.org) [![Vite](https://img.shields.io/badge/Vite-6.4.2-646cff?logo=vite&logoColor=white)](https://vitejs.dev) [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3.0-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com) [![Flask](https://img.shields.io/badge/Flask-3.1.1-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com) [![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)](https://python.org) [![MongoDB](https://img.shields.io/badge/MongoDB-atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com)ct-18.3.1-61DAFB?logo=react&logoColor=white)](https://reactjs.org) [![Vite](https://img.shields.io/badge/Vite-6.3.5-646cff?logo=vite&logoColor=white)](https://vitejs.dev) [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.1.12-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com) [![Flask](https://img.shields.io/badge/Flask-3.1.1-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com) [![Python](https://img.shields.io/badge/Python-3.10-blue?logo=python&logoColor=white)](https://python.org) [![MongoDB](https://img.shields.io/badge/MongoDB-atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com)
+[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=white)](https://reactjs.org) [![Vite](https://img.shields.io/badge/Vite-6.4.2-646cff?logo=vite&logoColor=white)](https://vitejs.dev) [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3.0-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com) [![Flask](https://img.shields.io/badge/Flask-3.1.1-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com) [![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)](https://python.org) [![MongoDB](https://img.shields.io/badge/MongoDB-atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com)
 
 
 ### 🎨 Frontend Stack
@@ -448,10 +448,11 @@ npm run lint         # Run ESLint validation
 
 ### Backend (`server/`)
 ```bash
-python app.py                    # Start Flask development server (localhost:5000)
-pytest                           # Run full Pytest test suite (63 tests)
-pytest --cov=app                 # Run Pytest with test coverage reporting
-pip install -r requirements.txt  # Install production dependencies
+python app.py                      # Start Flask development server (localhost:5000)
+pytest                             # Run full Pytest test suite
+pytest --cov=app                   # Run Pytest with test coverage reporting
+ruff check . && black --check .    # Run linter and code formatter checks
+pip install -r requirements.txt    # Install production dependencies
 pip install -r requirements-dev.txt # Install development/testing tools
 ```
 

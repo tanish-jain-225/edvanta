@@ -3,9 +3,9 @@
   "short_name": "Edvanta",
   "description": "AI-powered learning platform for personalized learning, quizzes, roadmaps and career tools. Works offline!",
   "start_url": "/",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
+  "theme_color": "#48aab1",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",
@@ -39,29 +39,6 @@
       "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/edvanta-logo.png",
-      "sizes": "390x844",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Edvanta Mobile Dashboard"
-    },
-    {
-      "src": "/edvanta-logo.png",
-      "sizes": "428x926",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Edvanta Learning Tools"
-    },
-    {
-      "src": "/edvanta-logo.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Edvanta Desktop Experience"
     }
   ],
   "shortcuts": [

@@ -16,12 +16,13 @@ Optional environment variables:
 - GEMINI_TEMPERATURE/GEMINI_TOP_P/GEMINI_TOP_K: AI generation parameters
 - GEMINI_MODEL_NAME: Gemini model to use (default: gemini-2.5-flash)
 """
+
 import os
 
 
 class Config:
     """Centralized configuration for Edvanta backend."""
-    
+
     # Environment Detection
     IS_VERCEL = os.getenv("VERCEL") == "1"
     IS_AWS_LAMBDA = "AWS_LAMBDA_FUNCTION_NAME" in os.environ
@@ -29,29 +30,28 @@ class Config:
     IS_NETLIFY = os.getenv("NETLIFY") == "true"
     IS_GOOGLE_CLOUD = "GOOGLE_CLOUD_PROJECT" in os.environ or "GAE_APPLICATION" in os.environ
     IS_SERVERLESS = any([IS_VERCEL, IS_AWS_LAMBDA, IS_HEROKU, IS_NETLIFY, IS_GOOGLE_CLOUD])
-    
+
     # Flask core settings
     SECRET_KEY = os.getenv("SECRET_KEY", "edvanta-dev-secret-key")
     FLASK_ENV = os.getenv("FLASK_ENV", "development").lower()
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max upload limit
 
-    
     @classmethod
     def get_environment(cls):
         """Dynamically detect environment based on various platform indicators."""
         if cls.IS_SERVERLESS:
             return "production"
-        
+
         if cls.FLASK_ENV in ["production", "prod"]:
             return "production"
-        
+
         return "development"
-    
+
     @property
     def ENV(self):
         return self.get_environment()
-    
-    @property  
+
+    @property
     def DEBUG(self):
         # Always True in development unless explicitly overridden
         return self.get_environment() == "development"
@@ -75,19 +75,21 @@ class Config:
 
     # MongoDB Configuration
     MONGODB_URI = (
-        os.getenv("MONGODB_URI") or 
-        os.getenv("MONGO_URI") or 
-        os.getenv("DATABASE_URL") or
-        "mongodb://localhost:27017/"
+        os.getenv("MONGODB_URI")
+        or os.getenv("MONGO_URI")
+        or os.getenv("DATABASE_URL")
+        or "mongodb://localhost:27017/"
     )
     MONGODB_DB_NAME = os.getenv("MONGODB_DB_NAME", "edvanta")
-    
+
     # Collection names
     MONGODB_QUIZ_COLLECTION = os.getenv("MONGODB_QUIZ_COLLECTION", "quizzes")
     MONGODB_QUIZ_HISTORY_COLLECTION = os.getenv("MONGODB_QUIZ_HISTORY_COLLECTION", "quiz_history")
     MONGODB_CHAT_COLLECTION = os.getenv("MONGODB_CHAT_COLLECTION", "chat_sessions")
     MONGODB_VOICE_CHAT_COLLECTION = os.getenv("MONGODB_VOICE_CHAT_COLLECTION", "voice_chats")
-    MONGODB_ACTIVE_SESSIONS_COLLECTION = os.getenv("MONGODB_ACTIVE_SESSIONS_COLLECTION", "active_sessions")
+    MONGODB_ACTIVE_SESSIONS_COLLECTION = os.getenv(
+        "MONGODB_ACTIVE_SESSIONS_COLLECTION", "active_sessions"
+    )
     MONGODB_ROADMAP_COLLECTION = os.getenv("MONGODB_ROADMAP_COLLECTION", "roadmaps")
     MONGODB_USER_STATS_COLLECTION = os.getenv("MONGODB_USER_STATS_COLLECTION", "user_stats")
     MONGODB_RESUME_COLLECTION = os.getenv("MONGODB_RESUME_COLLECTION", "resumes")
@@ -99,5 +101,3 @@ class Config:
 
     # YouTube Data API Configuration
     YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY") or os.getenv("VITE_YOUTUBE_API_KEY")
-
-

@@ -14,4 +14,4 @@ if __name__ == "__main__":
     print(f"Environment: {config.ENV}")
     print(f"Debug mode: {config.DEBUG}")
     print("\nPress Ctrl+C to stop\n")
-    app.run(port=PORT, debug=config.DEBUG)
+    app.run(host=config.HOST, port=PORT, debug=config.DEBUG)

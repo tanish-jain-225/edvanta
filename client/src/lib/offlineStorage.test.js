@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   getCachedData,
   setCachedData,
@@ -7,13 +7,25 @@ import {
   clearSyncQueue,
   setSessionIdMapping,
   getSessionIdMapping,
+  processSyncQueue,
 } from "./offlineStorage";
+import { api } from "./api";
+
+vi.mock("./api", () => ({
+  api: {
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+  },
+}));
 
 describe("offlineStorage Engine", () => {
   const testEmail = "testuser@edvanta.com";
 
   beforeEach(() => {
     localStorage.clear();
+    vi.clearAllMocks();
+    Object.defineProperty(navigator, "onLine", { value: true, configurable: true });
   });
 
   describe("Cache storage", () => {
@@ -57,6 +69,32 @@ describe("offlineStorage Engine", () => {
 
     it("returns empty array for empty email", () => {
       expect(getSyncQueue(null)).toEqual([]);
+    });
+
+    it("processes UPDATE_ROADMAP_PROGRESS, DELETE_QUIZ, and DELETE_RESUME actions", async () => {
+      api.put.mockResolvedValue({ success: true });
+      api.delete.mockResolvedValue({ success: true });
+
+      queueSyncAction(testEmail, "UPDATE_ROADMAP_PROGRESS", {
+        roadmapId: "rm-1",
+        progressData: { data: { nodes: [{ id: "n1", completed: true }] } },
+      });
+      queueSyncAction(testEmail, "DELETE_QUIZ", { quizId: "q-1" });
+      queueSyncAction(testEmail, "DELETE_RESUME", { resumeId: "res-1" });
+
+      await processSyncQueue(testEmail);
+
+      expect(api.put).toHaveBeenCalledWith(
+        `/api/roadmap/rm-1?user_email=${encodeURIComponent(testEmail)}`,
+        { data: { nodes: [{ id: "n1", completed: true }] } }
+      );
+      expect(api.delete).toHaveBeenCalledWith(
+        `/api/tools/quizzes/q-1?user_email=${encodeURIComponent(testEmail)}`
+      );
+      expect(api.delete).toHaveBeenCalledWith(
+        `/api/resume/history/res-1?user_email=${encodeURIComponent(testEmail)}`
+      );
+      expect(getSyncQueue(testEmail)).toHaveLength(0);
     });
   });
 

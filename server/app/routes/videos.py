@@ -3,10 +3,13 @@
 Proxies YouTube Data API requests securely on the backend without exposing API keys to the client,
 with graceful curated educational recommendations when API keys are not configured.
 """
-from flask import Blueprint, request, jsonify
-import requests
-import time
+
 import logging
+import time
+
+import requests
+from flask import Blueprint, jsonify, request
+
 from app.config import Config
 
 logger = logging.getLogger(__name__)
@@ -19,6 +22,7 @@ YOUTUBE_VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 # In-memory TTL cache: key -> (timestamp, data)
 _video_cache = {}
 CACHE_TTL_SECONDS = 900  # 15 minutes
+MAX_CACHE_ENTRIES = 200
 
 CURATED_EDUCATIONAL_VIDEOS = [
     {
@@ -31,7 +35,15 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "2150000"},
         "contentDetails": {"duration": "PT2H14M32S"},
-        "tags": ["cs50", "computer science", "programming", "algorithms", "harvard", "basics", "videos"]
+        "tags": [
+            "cs50",
+            "computer science",
+            "programming",
+            "algorithms",
+            "harvard",
+            "basics",
+            "videos",
+        ],
     },
     {
         "id": {"videoId": "_uQrJ0TkZlc"},
@@ -43,7 +55,7 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "41000000"},
         "contentDetails": {"duration": "PT6H14M07S"},
-        "tags": ["python", "programming", "coding", "backend", "beginner", "videos"]
+        "tags": ["python", "programming", "coding", "backend", "beginner", "videos"],
     },
     {
         "id": {"videoId": "PkZNo7MFNFg"},
@@ -55,7 +67,7 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "8900000"},
         "contentDetails": {"duration": "PT7H45M12S"},
-        "tags": ["javascript", "js", "web", "frontend", "programming", "videos"]
+        "tags": ["javascript", "js", "web", "frontend", "programming", "videos"],
     },
     {
         "id": {"videoId": "bMknfKXIFA8"},
@@ -67,7 +79,7 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "4200000"},
         "contentDetails": {"duration": "PT11H55M27S"},
-        "tags": ["react", "reactjs", "frontend", "web", "javascript", "videos"]
+        "tags": ["react", "reactjs", "frontend", "web", "javascript", "videos"],
     },
     {
         "id": {"videoId": "8hly31xKli0"},
@@ -79,7 +91,7 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "3800000"},
         "contentDetails": {"duration": "PT5H22M08S"},
-        "tags": ["algorithms", "data structures", "dsa", "leetcode", "computer science", "videos"]
+        "tags": ["algorithms", "data structures", "dsa", "leetcode", "computer science", "videos"],
     },
     {
         "id": {"videoId": "aircAruvnKk"},
@@ -91,7 +103,15 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "19400000"},
         "contentDetails": {"duration": "PT19M13S"},
-        "tags": ["neural networks", "ai", "machine learning", "deep learning", "math", "3blue1brown", "videos"]
+        "tags": [
+            "neural networks",
+            "ai",
+            "machine learning",
+            "deep learning",
+            "math",
+            "3blue1brown",
+            "videos",
+        ],
     },
     {
         "id": {"videoId": "fNk_zzaMoEs"},
@@ -103,7 +123,7 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "6800000"},
         "contentDetails": {"duration": "PT9M52S"},
-        "tags": ["math", "linear algebra", "vectors", "calculus", "geometry", "videos"]
+        "tags": ["math", "linear algebra", "vectors", "calculus", "geometry", "videos"],
     },
     {
         "id": {"videoId": "RGOj5yH7evk"},
@@ -115,7 +135,7 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "5600000"},
         "contentDetails": {"duration": "PT1H08M25S"},
-        "tags": ["git", "github", "version control", "devops", "tools", "videos"]
+        "tags": ["git", "github", "version control", "devops", "tools", "videos"],
     },
     {
         "id": {"videoId": "HXV3zeRR3h4"},
@@ -127,7 +147,7 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "12000000"},
         "contentDetails": {"duration": "PT4H20M02S"},
-        "tags": ["sql", "database", "postgres", "mysql", "data", "backend", "videos"]
+        "tags": ["sql", "database", "postgres", "mysql", "data", "backend", "videos"],
     },
     {
         "id": {"videoId": "i_LwzRVP7bg"},
@@ -139,8 +159,15 @@ CURATED_EDUCATIONAL_VIDEOS = [
         },
         "statistics": {"viewCount": "4900000"},
         "contentDetails": {"duration": "PT3H53M14S"},
-        "tags": ["machine learning", "ml", "ai", "artificial intelligence", "data science", "videos"]
-    }
+        "tags": [
+            "machine learning",
+            "ml",
+            "ai",
+            "artificial intelligence",
+            "data science",
+            "videos",
+        ],
+    },
 ]
 
 
@@ -155,7 +182,7 @@ def _get_curated_educational_videos(query: str, max_results: int = 12) -> list:
         title = video["snippet"]["title"].lower()
         desc = video["snippet"]["description"].lower()
         tags = video.get("tags", [])
-        
+
         for w in q_words:
             if w in title:
                 score += 5
@@ -195,12 +222,17 @@ def search_videos():
     api_key = Config.YOUTUBE_API_KEY
     if not api_key:
         fallback_items = _get_curated_educational_videos(query, max_results)
-        return jsonify({
-            "success": True,
-            "items": fallback_items,
-            "fallback": True,
-            "notice": "Serving curated educational video recommendations. Set YOUTUBE_API_KEY in server environment for live YouTube search."
-        }), 200
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "items": fallback_items,
+                    "fallback": True,
+                    "notice": "Serving curated educational video recommendations. Set YOUTUBE_API_KEY in server environment for live YouTube search.",
+                }
+            ),
+            200,
+        )
 
     try:
         # 1. Search for video IDs and snippets
@@ -212,16 +244,23 @@ def search_videos():
             "key": api_key,
         }
         search_resp = requests.get(YOUTUBE_SEARCH_URL, params=search_params, timeout=10)
-        
+
         if search_resp.status_code != 200:
-            logger.warning(f"YouTube API returned status {search_resp.status_code}, serving curated fallback.")
+            logger.warning(
+                f"YouTube API returned status {search_resp.status_code}, serving curated fallback."
+            )
             fallback_items = _get_curated_educational_videos(query, max_results)
-            return jsonify({
-                "success": True,
-                "items": fallback_items,
-                "fallback": True,
-                "notice": f"YouTube API returned status {search_resp.status_code}. Serving curated educational recommendations."
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "success": True,
+                        "items": fallback_items,
+                        "fallback": True,
+                        "notice": f"YouTube API returned status {search_resp.status_code}. Serving curated educational recommendations.",
+                    }
+                ),
+                200,
+            )
 
         search_data = search_resp.json()
         items = search_data.get("items", [])
@@ -229,7 +268,9 @@ def search_videos():
             return jsonify({"success": True, "items": []}), 200
 
         # 2. Fetch statistics and duration details for found videos
-        video_ids = [item["id"]["videoId"] for item in items if "id" in item and "videoId" in item["id"]]
+        video_ids = [
+            item["id"]["videoId"] for item in items if "id" in item and "videoId" in item["id"]
+        ]
         if video_ids:
             stats_params = {
                 "part": "statistics,contentDetails",
@@ -239,33 +280,43 @@ def search_videos():
             stats_resp = requests.get(YOUTUBE_VIDEOS_URL, params=stats_params, timeout=10)
             if stats_resp.status_code == 200:
                 stats_data = stats_resp.json()
-                stats_map = {
-                    stat["id"]: stat
-                    for stat in stats_data.get("items", [])
-                }
+                stats_map = {stat["id"]: stat for stat in stats_data.get("items", [])}
                 for item in items:
                     v_id = item.get("id", {}).get("videoId")
                     stat_item = stats_map.get(v_id, {})
                     item["statistics"] = stat_item.get("statistics", {})
                     item["contentDetails"] = stat_item.get("contentDetails", {})
 
+        if len(_video_cache) >= MAX_CACHE_ENTRIES:
+            oldest_key = min(_video_cache, key=lambda k: _video_cache[k][0])
+            _video_cache.pop(oldest_key, None)
         _video_cache[cache_key] = (now, items)
         return jsonify({"success": True, "items": items}), 200
 
     except requests.exceptions.Timeout:
         fallback_items = _get_curated_educational_videos(query, max_results)
-        return jsonify({
-            "success": True,
-            "items": fallback_items,
-            "fallback": True,
-            "notice": "YouTube API request timed out. Serving curated educational recommendations."
-        }), 200
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "items": fallback_items,
+                    "fallback": True,
+                    "notice": "YouTube API request timed out. Serving curated educational recommendations.",
+                }
+            ),
+            200,
+        )
     except Exception as e:
         logger.warning(f"YouTube search error: {e}, serving curated fallback.")
         fallback_items = _get_curated_educational_videos(query, max_results)
-        return jsonify({
-            "success": True,
-            "items": fallback_items,
-            "fallback": True,
-            "notice": "Serving curated educational video recommendations."
-        }), 200
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "items": fallback_items,
+                    "fallback": True,
+                    "notice": "Serving curated educational video recommendations.",
+                }
+            ),
+            200,
+        )

@@ -236,6 +236,17 @@ export function Dashboard() {
   }, [user?.email]);
 
   useEffect(() => {
+    const handleSyncComplete = () => {
+      if (user?.email) {
+        fetchBasicStats();
+        fetchDetailedData();
+      }
+    };
+    window.addEventListener("edvanta-sync-complete", handleSyncComplete);
+    return () => window.removeEventListener("edvanta-sync-complete", handleSyncComplete);
+  }, [user?.email]);
+
+  useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 

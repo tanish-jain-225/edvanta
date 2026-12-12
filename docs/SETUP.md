@@ -82,11 +82,13 @@ npm run test        # Run once
 npm run test:watch  # Watch mode
 ```
 
-### Backend Tests:
+### Backend Tests & Quality Checks:
 ```bash
 cd server
-pytest                                          # Run all 63 unit and integration tests
+pytest                                            # Run all unit and integration tests
 pytest --cov=app --cov-report=term-missing tests/ # Run with coverage report
+ruff check .                                      # Run linter
+black --check .                                   # Verify formatting
 ```
 
 ---

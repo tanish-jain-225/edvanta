@@ -51,7 +51,8 @@ By participating in this project, you agree to abide by our code of conduct: be 
 - **Frontend Tests**: Run with `npm run test` (Vitest + happy-dom). Must pass all unit and component tests.
 - **Frontend Linting**: Run with `npm run lint` (ESLint v9). Zero errors or warnings allowed.
 - **Frontend Build**: Run with `npm run build` to ensure production bundle compiles cleanly.
-- **Backend Tests**: Run with `pytest` or `pytest --cov=app` in `server/`. Must pass all 63 unit and integration tests.
+- **Backend Tests**: Run with `pytest` or `pytest --cov=app` in `server/`. Must pass all unit and integration tests.
+- **Backend Linting & Formatting**: Run `ruff check .` and `black --check .` in `server/`. Zero errors allowed.
 - **Regression Protection**: Any new bug fix must include a test asserting against the fixed edge case.
 
 ---

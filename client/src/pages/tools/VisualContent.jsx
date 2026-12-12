@@ -123,7 +123,7 @@ const VisualContent = () => {
   };
 
   const openVideoInNewTab = (videoId) => {
-    window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+    window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -209,8 +209,8 @@ const VisualContent = () => {
                   {/* Thumbnail */}
                   <div className="relative group">
                     <img
-                      src={video.snippet.thumbnails.medium.url}
-                      alt={video.snippet.title}
+                      src={video.snippet?.thumbnails?.medium?.url || '/edvanta-logo.png'}
+                      alt={video.snippet?.title || 'Educational video'}
                       className="w-full h-48 object-cover"
                     />
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-200 flex items-center justify-center">
@@ -237,7 +237,7 @@ const VisualContent = () => {
                     <div className="flex items-center justify-between text-xs text-gray-500">
                       <div className="flex items-center gap-1">
                         <Eye className="w-3 h-3" />
-                        {formatViews(video.statistics.viewCount)} views
+                        {formatViews(video.statistics?.viewCount)} views
                       </div>
                       <button
                         onClick={(e) => {
@@ -323,14 +323,14 @@ const VisualContent = () => {
                   <div>
                     <span className="font-semibold text-gray-700">Description: </span>
                     <p className="text-gray-600 text-sm mt-1">
-                      {selectedVideo.snippet.description.slice(0, 300)}
-                      {selectedVideo.snippet.description.length > 300 && '...'}
+                      {(selectedVideo.snippet?.description || '').slice(0, 300)}
+                      {(selectedVideo.snippet?.description || '').length > 300 && '...'}
                     </p>
                   </div>
                   <div className="flex gap-4 text-sm text-gray-500">
                     <span className="flex items-center gap-1">
                       <Eye className="w-4 h-4" />
-                      {formatViews(selectedVideo.statistics.viewCount)} views
+                      {formatViews(selectedVideo.statistics?.viewCount)} views
                     </span>
                     {selectedVideo.contentDetails?.duration && (
                       <span className="flex items-center gap-1">

@@ -1,8 +1,10 @@
-import pytest
-from unittest.mock import patch, MagicMock
-from app import create_app
-from bson import ObjectId
 from datetime import datetime
+from unittest.mock import MagicMock, patch
+
+import pytest
+from bson import ObjectId
+
+from app import create_app
 
 
 @pytest.fixture
@@ -22,12 +24,12 @@ def test_load_chat_sessions_success(mock_col, client):
         "name": "Test Session",
         "messages": [],
         "lastActivity": datetime.utcnow().isoformat(),
-        "messageCount": 0
+        "messageCount": 0,
     }
     mock_col.find.return_value.sort.return_value = [mock_session]
 
     response = client.get("/api/chat/loadChat?userEmail=test@example.com")
-    
+
     assert response.status_code == 200
     data = response.get_json()
     assert data["success"] is True
@@ -53,12 +55,9 @@ def test_create_chat_session_success(mock_col, client):
     mock_result.inserted_id = ObjectId("60c72b2f9b1d8e1f5c8b4569")
     mock_col.insert_one.return_value = mock_result
 
-    payload = {
-        "sessionName": "New AI Doubt Chat",
-        "userEmail": "test@example.com"
-    }
+    payload = {"sessionName": "New AI Doubt Chat", "userEmail": "test@example.com"}
     response = client.post("/api/chat/createChat", json=payload)
-    
+
     assert response.status_code == 200
     data = response.get_json()
     assert data["success"] is True
@@ -74,23 +73,23 @@ def test_send_message_success(mock_tutor, mock_col, client):
     # Mock AI response
     mock_tutor.return_value = {
         "success": True,
-        "response": "Recursion is when a function calls itself to solve a smaller instance of the same problem."
+        "response": "Recursion is when a function calls itself to solve a smaller instance of the same problem.",
     }
 
     payload = {
         "input": "Explain recursion",
         "userEmail": "test@example.com",
         "sessionId": "60c72b2f9b1d8e1f5c8b4568",
-        "chatHistory": []
+        "chatHistory": [],
     }
-    
+
     response = client.post("/api/chat/message", json=payload)
-    
+
     assert response.status_code == 200
     data = response.get_json()
     assert data["success"] is True
     assert "Recursion is when a function" in data["message"]
-    
+
     # Verify DB update was executed to store messages
     mock_col.update_one.assert_called_once()
     args = mock_col.update_one.call_args[0]
@@ -102,17 +101,18 @@ def test_send_message_success(mock_tutor, mock_col, client):
 def test_delete_chat_session(mock_col, client):
     """Test deleting a chat session and returning remaining ones."""
     mock_col.find.return_value.sort.return_value = []
-    
-    response = client.delete("/api/chat/deleteChat/60c72b2f9b1d8e1f5c8b4568?userEmail=test@example.com")
-    
+
+    response = client.delete(
+        "/api/chat/deleteChat/60c72b2f9b1d8e1f5c8b4568?userEmail=test@example.com"
+    )
+
     assert response.status_code == 200
     data = response.get_json()
     assert data["success"] is True
     assert len(data["remainingSessions"]) == 0
-    mock_col.delete_one.assert_called_once_with({
-        "_id": ObjectId("60c72b2f9b1d8e1f5c8b4568"),
-        "userEmail": "test@example.com"
-    })
+    mock_col.delete_one.assert_called_once_with(
+        {"_id": ObjectId("60c72b2f9b1d8e1f5c8b4568"), "userEmail": "test@example.com"}
+    )
 
 
 def test_invalid_session_id_handling(client):
@@ -123,10 +123,65 @@ def test_invalid_session_id_handling(client):
     assert "Invalid session ID" in resp1.get_json()["error"]
 
     # Test update with invalid hex string
-    resp2 = client.put("/api/chat/updateMessages/invalid-id-123/messages", json={
-        "userEmail": "test@example.com",
-        "messages": []
-    })
+    resp2 = client.put(
+        "/api/chat/updateMessages/invalid-id-123/messages",
+        json={"userEmail": "test@example.com", "messages": []},
+    )
     assert resp2.status_code == 400
     assert "Invalid session ID" in resp2.get_json()["error"]
 
+
+@patch("app.routes.chatbot.chat_sessions_col")
+@patch("app.routes.chatbot.get_tutor_response")
+def test_send_message_supports_snake_case_session_id_and_legacy_ask(mock_tutor, mock_col, client):
+    """Verify /api/chat/message accepts session_id and /api/chat/ask works."""
+    mock_tutor.return_value = {"success": True, "response": "DP uses memoization."}
+
+    resp = client.post(
+        "/api/chat/message",
+        json={
+            "input": "What is DP?",
+            "user_email": "test@example.com",
+            "session_id": "60c72b2f9b1d8e1f5c8b4568",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.get_json()["success"] is True
+    mock_col.update_one.assert_called_once()
+
+    legacy_resp = client.post(
+        "/api/chat/ask",
+        json={"question": "What is DP?", "context": "Student: Hi\nTutor: Hello"},
+    )
+    assert legacy_resp.status_code == 200
+    assert legacy_resp.get_json()["response"] == "DP uses memoization."
+
+
+@patch("app.routes.chatbot.chat_sessions_col")
+def test_save_update_and_activity_routes(mock_col, client):
+    """Verify saveChat, updateMessages, and updateActivity routes."""
+    mock_col.update_one.return_value = MagicMock(modified_count=1)
+
+    save_resp = client.put(
+        "/api/chat/saveChat",
+        json={
+            "userEmail": "test@example.com",
+            "sessions": [{"id": "60c72b2f9b1d8e1f5c8b4568", "name": "Saved"}],
+        },
+    )
+    assert save_resp.status_code == 200
+    assert save_resp.get_json()["success"] is True
+
+    upd_resp = client.put(
+        "/api/chat/updateMessages/60c72b2f9b1d8e1f5c8b4568/messages",
+        json={"userEmail": "test@example.com", "messages": [{"role": "user", "content": "Hi"}]},
+    )
+    assert upd_resp.status_code == 200
+    assert upd_resp.get_json()["success"] is True
+
+    act_resp = client.patch(
+        "/api/chat/updateActivity/60c72b2f9b1d8e1f5c8b4568/activity",
+        json={"userEmail": "test@example.com"},
+    )
+    assert act_resp.status_code == 200
+    assert act_resp.get_json()["success"] is True

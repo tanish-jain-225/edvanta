@@ -1,6 +1,9 @@
 """Unit tests for user statistics routes."""
+
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
+
 from app import create_app
 
 
@@ -44,7 +47,10 @@ def test_user_stats_success(client):
     mock_roadmap_col.aggregate.return_value = [{"unique_skills_count": 5}]
     mock_quiz_col.count_documents.return_value = 4
 
-    with patch("app.routes.user_stats.get_collections", return_value=(mock_db, mock_quiz_col, mock_roadmap_col)):
+    with patch(
+        "app.routes.user_stats.get_collections",
+        return_value=(mock_db, mock_quiz_col, mock_roadmap_col),
+    ):
         headers = {"Authorization": "Bearer dev-token-test@example.com"}
         response = client.get("/api/user-stats?user_email=test@example.com", headers=headers)
         assert response.status_code == 200
@@ -71,7 +77,10 @@ def test_user_stats_db_unavailable(client):
 
 def test_user_stats_test_endpoint(client):
     """Test /api/user-stats/test returns health status."""
-    with patch("app.routes.user_stats.get_collections", return_value=(MagicMock(), MagicMock(), MagicMock())):
+    with patch(
+        "app.routes.user_stats.get_collections",
+        return_value=(MagicMock(), MagicMock(), MagicMock()),
+    ):
         response = client.get("/api/user-stats/test")
         assert response.status_code == 200
         data = response.get_json()
@@ -102,16 +111,42 @@ def test_user_stats_debug_success(client):
 
     mock_roadmap_col.find_one.return_value = {
         "user_email": "test@example.com",
-        "data": {"nodes": [{"title": "Skill 1"}]}
+        "data": {"nodes": [{"title": "Skill 1"}]},
     }
     mock_roadmap_col.count_documents.return_value = 1
     mock_quiz_col.find_one.return_value = {"_id": "1", "score": 90}
     mock_quiz_col.count_documents.return_value = 1
 
-    with patch("app.routes.user_stats.get_collections", return_value=(mock_db, mock_quiz_col, mock_roadmap_col)):
-        response = client.get("/api/user-stats/debug?user_email=test@example.com")
+    with patch(
+        "app.routes.user_stats.get_collections",
+        return_value=(mock_db, mock_quiz_col, mock_roadmap_col),
+    ):
+        response = client.get(
+            "/api/user-stats/debug?user_email=test@example.com",
+            headers={"Authorization": "Bearer dev-token-test@example.com"},
+        )
         assert response.status_code == 200
         data = response.get_json()
         assert data["user_email"] == "test@example.com"
         assert data["roadmaps"]["count"] == 1
         assert data["quizzes"]["count"] == 1
+
+
+def test_user_stats_debug_forbidden_idor(client):
+    """Test /api/user-stats/debug enforces IDOR ownership protection."""
+    response = client.get(
+        "/api/user-stats/debug?user_email=victim@example.com",
+        headers={"Authorization": "Bearer dev-token-attacker@example.com"},
+    )
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN"
+
+
+def test_user_stats_debug_db_unavailable(client):
+    """Test /api/user-stats/debug returns 503 when database is unavailable."""
+    with patch("app.routes.user_stats.get_collections", return_value=(None, None, None)):
+        response = client.get(
+            "/api/user-stats/debug?user_email=test@example.com",
+            headers={"Authorization": "Bearer dev-token-test@example.com"},
+        )
+        assert response.status_code == 503

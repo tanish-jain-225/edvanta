@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { APIClient, ErrorTypes } from "./api";
+import { renderHook, act } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { APIClient, ErrorTypes, handleAPIError, useAPICall } from "./api";
 
 describe("APIClient", () => {
   it("defines all standard error types", () => {
@@ -76,6 +77,39 @@ describe("APIClient", () => {
     await client.delete("/api/quiz-history", { user_email: "test@example.com" });
     expect(calledUrl).toBe("/api/quiz-history?user_email=test%40example.com");
     expect(calledOptions.method).toBe("DELETE");
+  });
+
+  it("builds query parameters safely even with relative baseURL or existing params", () => {
+    const client = new APIClient("/proxy");
+    expect(client._buildEndpointWithParams("/api/items", { a: "1", b: null })).toBe(
+      "/api/items?a=1"
+    );
+    expect(client._buildEndpointWithParams("/api/items?page=2", { q: "math" })).toBe(
+      "/api/items?page=2&q=math"
+    );
+  });
+
+  it("maps error types to friendly messages via handleAPIError", () => {
+    expect(handleAPIError({ type: ErrorTypes.AUTH_ERROR })).toMatch(/log in/i);
+    expect(handleAPIError({ type: ErrorTypes.TIMEOUT })).toMatch(/took too long/i);
+    expect(handleAPIError({ type: ErrorTypes.VALIDATION_ERROR, message: "Bad input" })).toBe(
+      "Bad input"
+    );
+    expect(handleAPIError(null, "Fallback")).toBe("Fallback");
+  });
+
+  it("manages loading, data, and error state in useAPICall", async () => {
+    const mockFn = vi.fn().mockResolvedValue({ success: true, data: { count: 42 } });
+    const { result } = renderHook(() => useAPICall(mockFn));
+
+    await act(async () => {
+      await result.current.execute("arg1");
+    });
+
+    expect(mockFn).toHaveBeenCalledWith("arg1");
+    expect(result.current.loading).toBe(false);
+    expect(result.current.error).toBeNull();
+    expect(result.current.data).toEqual({ count: 42 });
   });
 });
 

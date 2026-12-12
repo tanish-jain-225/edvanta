@@ -5,6 +5,7 @@ dist/
 **/dist/
 .env
 .env.*
+!.env.example
 .vite/
 .docker/
 *.log
@@ -21,6 +22,7 @@ __pycache__/
 venv/
 .env
 .env.*
+!.env.example
 .venv/
 
 # IDEs

@@ -196,8 +196,7 @@ export function ConversationalTutor() {
 
   // Enhanced backend connection check with retry mechanism
   const checkBackendConnection = useCallback(async () => {
-    if (!isOnline) {
-      // setLastError({ message: UI_TEXT.networkOffline, timestamp: Date.now() });
+    if (!navigator.onLine) {
       return false;
     }
     
@@ -232,10 +231,6 @@ export function ConversationalTutor() {
   useEffect(() => {
     // Check browser support
     if (!window.speechSynthesis) {
-      // setLastError({ 
-      //   message: UI_TEXT.speechNotSupported, 
-      //   timestamp: Date.now() 
-      // });
       return;
     }
 
@@ -466,7 +461,7 @@ export function ConversationalTutor() {
     try {
       // Priority 1: Get the active session as quickly as possible
       const response = await axios.get(
-        `${backEndURL}/api/tutor/session/active?userEmail=${user.email}`,
+        `${backEndURL}/api/tutor/session/active?userEmail=${encodeURIComponent(user.email)}`,
         { timeout: 8000 } // Add timeout to prevent hanging on server errors
       );
 
@@ -498,8 +493,7 @@ export function ConversationalTutor() {
 
       try {
         const historyResponse = await axios.get(
-          `${backEndURL}/api/tutor/chat/history?userEmail=${user.email}&sessionId=${sessionData.session_id}`
-          // No timeout limit to ensure chat history is always fetched
+          `${backEndURL}/api/tutor/chat/history?userEmail=${encodeURIComponent(user.email)}&sessionId=${encodeURIComponent(sessionData.session_id)}`
         );
 
         if (historyResponse.data.success) {
@@ -675,7 +669,6 @@ export function ConversationalTutor() {
 
       recognition.onstart = () => {
         setTranscript("");
-        // setLastError(null); // Clear any previous errors
       };
 
       recognition.onresult = (event) => {
@@ -714,44 +707,23 @@ export function ConversationalTutor() {
             
           case "not-allowed":
           case "service-not-allowed":
-            // setLastError({ 
-            //   message: UI_TEXT.microphoneBlocked,
-            //   timestamp: Date.now() 
-            // });
             setMicState(MicState.INACTIVE);
             break;
-            
+
           case "network":
-            // Don't disable on network errors, just show warning
-            // setLastError({ 
-            //   message: "Network issue during speech recognition. Please try again.",
-            //   timestamp: Date.now() 
-            // });
             setMicState(MicState.INACTIVE);
             break;
-            
+
           case "audio-capture":
-            // setLastError({ 
-            //   message: "Microphone temporarily unavailable. Please try again.",
-            //   timestamp: Date.now() 
-            // });
             setMicState(MicState.INACTIVE);
             break;
-            
+
           case "language-not-supported":
-            // setLastError({ 
-            //   message: "Speech recognition language not supported.",
-            //   timestamp: Date.now() 
-            // });
             setMicState(MicState.INACTIVE);
             break;
-            
+
           default:
             console.warn("Speech recognition error:", event.error);
-            // setLastError({ 
-            //   message: "Speech recognition error. Please try again.",
-            //   timestamp: Date.now() 
-            // });
             setMicState(MicState.INACTIVE);
         }
       };
@@ -786,18 +758,10 @@ export function ConversationalTutor() {
         console.error("Failed to start recognition:", startError);
         speechRecognitionRef.current = null;
         setMicState(MicState.INACTIVE);
-        // setLastError({
-        //   message: "Could not start voice recognition. Please check microphone permissions.",
-        //   timestamp: Date.now()
-        // });
       }
     } catch (error) {
       console.error("Error initializing speech recognition:", error);
       setMicState(MicState.INACTIVE);
-      // setLastError({
-      //   message: "Could not initialize speech recognition. Please check your browser compatibility.",
-      //   timestamp: Date.now()
-      // });
     }
   };
 
@@ -844,10 +808,6 @@ export function ConversationalTutor() {
   // Enhanced microphone control functions
   const startMicrophone = () => {
     if (!isSessionActive) {
-      // setLastError({ 
-      //   message: "Please start a session first by selecting a mode and subject.",
-      //   timestamp: Date.now() 
-      // });
       return;
     }
 
@@ -857,9 +817,7 @@ export function ConversationalTutor() {
     // Clean up any existing recognition completely
     cleanupSpeechRecognition();
 
-    // Clear any previous transcript and errors
     setTranscript("");
-    // setLastError(null);
 
 
 
@@ -1176,19 +1134,11 @@ export function ConversationalTutor() {
   // Start a new tutoring session with proper cleanup
   const startSession = async () => {
     if (!user) {
-      // setLastError({ 
-      //   message: "Please log in to start a tutoring session.",
-      //   timestamp: Date.now() 
-      // });
       navigate("/auth/login");
       return;
     }
 
     if (!selectedSubject.trim()) {
-      // setLastError({ 
-      //   message: "Please enter a subject to focus on.",
-      //   timestamp: Date.now() 
-      // });
       return;
     }
 
@@ -1295,13 +1245,13 @@ export function ConversationalTutor() {
     try {
       // Explicitly pass the sessionId to fetch only messages from the current session
       const response = await axios.get(
-        `${backEndURL}/api/tutor/chat/history?userEmail=${user.email}&sessionId=${activeSessionId}`
+        `${backEndURL}/api/tutor/chat/history?userEmail=${encodeURIComponent(user.email)}&sessionId=${encodeURIComponent(activeSessionId)}`
       );
 
       if (response.data.success && response.data.messages.length > 0) {
         // Transform the history format to match our UI format
-        const formattedMessages = response.data.messages.map((msg) => ({
-          id: `history-${msg.timestamp}`,
+        const formattedMessages = response.data.messages.map((msg, index) => ({
+          id: `history-${msg.timestamp}-${index}`,
           role: msg.is_ai ? "assistant" : "user",
           content: msg.content,
           timestamp: msg.timestamp,
@@ -1374,17 +1324,11 @@ export function ConversationalTutor() {
         setIsSpeaking(false);
         setCurrentSpeakingMessageId(null);
         setTranscript("");
-        // setLastError(null);
-        
       } else {
         console.error(
           "Server returned unsuccessful end session response:",
           response.data
         );
-        // setLastError({ 
-        //   message: response.data.error || "Failed to end session properly.",
-        //   timestamp: Date.now() 
-        // });
 
         // Force reset session state even on error to prevent hanging sessions
         setSessionId(null);
@@ -1446,15 +1390,8 @@ export function ConversationalTutor() {
       // Validate session is still active
       if (!isSessionActive) {
         console.warn("Session is no longer active");
-        // setLastError({ 
-        //   message: "Session has ended. Please start a new session.",
-        //   timestamp: Date.now() 
-        // });
         return;
       }
-
-      // Clear any previous errors
-      // setLastError(null);
 
       // Get last 10 messages for context - ensure they're from current session
       const conversationHistory = messages
@@ -1636,10 +1573,6 @@ export function ConversationalTutor() {
 
   return (
     <div className="container px-4 sm:px-6 lg:px-8 py-6 flex flex-col min-h-[85vh] gap-6 w-full max-w-full">
-      
-      {/* Performance Indicator (dev only) */}
-
-      
       <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-4">
         <div className="text-center sm:text-left">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold">
@@ -1647,22 +1580,9 @@ export function ConversationalTutor() {
           </h1>
           <p className="text-base text-muted-foreground">{UI_TEXT.interactiveVoice}</p>
         </div>
-
-        {/* Connection status badges removed as requested */}
       </div>
 
-      {/* Show session verification loading spinner first - this should appear immediately */}
-      {checkingForActiveSession ? (
-        <div className="flex-1 flex items-center justify-center flex-col gap-4 px-4">
-          <div className="animate-pulse flex flex-col items-center justify-center text-center p-8">
-            <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-            <h3 className="text-lg font-medium">Verifying session status...</h3>
-            <p className="text-sm text-muted-foreground max-w-md">
-              Checking if you have an active voice session
-            </p>
-          </div>
-        </div>
-      ) : !isOnline ? (
+      {!isOnline ? (
         // Offline block screen
         <div className="flex-1 flex items-center justify-center flex-col gap-4 px-4 py-8">
           <Card className="max-w-md w-full text-center p-6 sm:p-8 border-orange-200 bg-orange-50/20 shadow-md rounded-2xl">
@@ -1974,6 +1894,13 @@ export function ConversationalTutor() {
                     }`}
                   onClick={handleMicrophoneClick}
                   disabled={micState === MicState.DISABLED || isLoading}
+                  aria-label={
+                    micState === MicState.ACTIVE
+                      ? "Stop recording"
+                      : micState === MicState.DISABLED
+                        ? "Microphone disabled"
+                        : "Start recording"
+                  }
                 >
                   {micState === MicState.ACTIVE ? (
                     <Square className="h-6 w-6" />
@@ -2078,7 +2005,7 @@ export function ConversationalTutor() {
                         step="0.1"
                         value={voiceRate}
                         onChange={(e) => setVoiceRate(parseFloat(e.target.value))}
-                        className="w-full h-1 bg-gray-250 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
                       />
                     </div>
 
@@ -2095,7 +2022,7 @@ export function ConversationalTutor() {
                         step="0.1"
                         value={voicePitch}
                         onChange={(e) => setVoicePitch(parseFloat(e.target.value))}
-                        className="w-full h-1 bg-gray-250 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
                       />
                     </div>
                   </div>

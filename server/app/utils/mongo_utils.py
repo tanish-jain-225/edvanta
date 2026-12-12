@@ -6,14 +6,15 @@ Provides:
 - Connection reuse for serverless environments
 """
 
-import time
-from pymongo import MongoClient
-from typing import Optional, Tuple
-from app.config import Config
 import logging
+import time
+from typing import Optional, Tuple
 
 from bson import ObjectId
 from bson.errors import InvalidId
+from pymongo import MongoClient
+
+from app.config import Config
 
 logger = logging.getLogger(__name__)
 
@@ -33,15 +34,14 @@ def safe_object_id(val) -> Optional[ObjectId]:
         return None
 
 
-
 def get_mongo_client() -> Optional[MongoClient]:
     """Get MongoDB client with connection retry and reuse for serverless environments.
-    
+
     Returns:
         MongoClient instance or None if connection fails
     """
     global _mongo_client_cache
-    
+
     connection_string = Config.MONGODB_URI
     if not connection_string:
         logger.warning("MONGODB_URI not configured")
@@ -55,9 +55,9 @@ def get_mongo_client() -> Optional[MongoClient]:
         "socketTimeoutMS": 10000 if is_serverless else 30000,
         "maxPoolSize": 1 if is_serverless else 10,
         "minPoolSize": 0 if is_serverless else 1,
-        "retryWrites": True
+        "retryWrites": True,
     }
-    
+
     if is_serverless:
         client_kwargs["maxIdleTimeMS"] = 30000
 
@@ -69,7 +69,7 @@ def get_mongo_client() -> Optional[MongoClient]:
             # Reuse connection in serverless environments
             if is_serverless and _mongo_client_cache is not None:
                 try:
-                    _mongo_client_cache.admin.command('ping')
+                    _mongo_client_cache.admin.command("ping")
                     logger.debug("Reusing existing MongoDB connection")
                     return _mongo_client_cache
                 except Exception as e:
@@ -77,12 +77,12 @@ def get_mongo_client() -> Optional[MongoClient]:
                     _mongo_client_cache = None
 
             client = MongoClient(connection_string, **client_kwargs)
-            client.admin.command('ping')
-            
+            client.admin.command("ping")
+
             if is_serverless:
                 _mongo_client_cache = client
                 logger.debug("MongoDB connection cached for reuse")
-                
+
             return client
         except Exception as e:
             logger.warning(f"MongoDB connection attempt {attempt + 1}/{max_retries} failed: {e}")
@@ -96,7 +96,7 @@ def get_mongo_client() -> Optional[MongoClient]:
 
 def is_mongodb_connected() -> bool:
     """Helper to verify if the MongoDB server is actively reachable.
-    
+
     Returns:
         bool: True if reachable, False otherwise
     """
@@ -104,7 +104,7 @@ def is_mongodb_connected() -> bool:
     if not client:
         return False
     try:
-        client.admin.command('ping')
+        client.admin.command("ping")
         return True
     except Exception:
         return False
@@ -115,7 +115,7 @@ def connect_to_mongodb(
     fallback_collection: Optional[str] = None,
 ) -> Tuple[Optional[MongoClient], Optional[object], Optional[str]]:
     """Create a MongoDB connection and return (client, db, collection_name).
-    
+
     Uses connection pooling for serverless environments.
 
     Args:
@@ -131,7 +131,7 @@ def connect_to_mongodb(
         client = get_mongo_client()
         if not client:
             return None, None, None
-        
+
         db_name = Config.MONGODB_DB_NAME
         if not db_name:
             logger.warning("MONGODB_DB_NAME not configured")

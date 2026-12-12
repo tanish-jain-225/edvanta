@@ -36,7 +36,6 @@ import { edvantaAPI } from "../../lib/api";
 
 export function Quizzes() {
   const location = useLocation();
-  // Removed duplicate declaration of activeTab
   const [quizzes, setQuizzes] = useState([]);
   const [currentQuiz, setCurrentQuiz] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -61,8 +60,21 @@ export function Quizzes() {
 
   // Quiz history state
   const [quizHistory, setQuizHistory] = useState([]);
-  // History tab will only set isLoadingHistory to true when that tab is selected
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   // Get user data from Firebase authentication
   const { user, userProfile, loading: authLoading } = useAuth();
@@ -358,7 +370,7 @@ export function Quizzes() {
         return;
       }
 
-      const result = await edvantaAPI.deleteQuiz(quizId);
+      const result = await edvantaAPI.deleteQuiz(quizId, user?.email);
 
       if (result.success) {
         // Reload quizzes to update the list
@@ -399,6 +411,7 @@ export function Quizzes() {
       percentage: results.percentage,
       completedAt: new Date().toISOString(),
       timeTaken: "Not tracked", // Could be enhanced to track actual time
+      user_email: currentUser.email,
       userId: currentUser.email, // Use actual user email from Firebase
       userUid: currentUser.uid, // Also store Firebase UID for better user identification
     };
@@ -918,7 +931,7 @@ export function Quizzes() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {!navigator.onLine && (
+              {!isOnline && (
                 <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg text-orange-800 flex items-start gap-3 text-sm mb-2">
                   <AlertCircle className="w-5 h-5 flex-shrink-0 text-orange-500 mt-0.5" />
                   <div>
@@ -935,7 +948,7 @@ export function Quizzes() {
                   value={newQuizTopic}
                   onChange={(e) => setNewQuizTopic(e.target.value)}
                   className="text-sm sm:text-base"
-                  disabled={!navigator.onLine}
+                  disabled={!isOnline}
                 />
                 {roadmapData?.fromRoadmap && (
                   <p className="text-xs text-blue-600 flex items-center gap-1">
@@ -952,7 +965,7 @@ export function Quizzes() {
                     className="w-full p-2 text-sm sm:text-base border rounded-md"
                     value={difficulty}
                     onChange={(e) => setDifficulty(e.target.value)}
-                    disabled={!navigator.onLine}
+                    disabled={!isOnline}
                   >
                     <option value="easy">Easy</option>
                     <option value="medium">Medium</option>
@@ -969,7 +982,7 @@ export function Quizzes() {
                     onChange={(e) =>
                       setNumberOfQuestions(parseInt(e.target.value))
                     }
-                    disabled={!navigator.onLine}
+                    disabled={!isOnline}
                   >
                     <option value={5}>5 questions</option>
                     <option value={10}>10 questions</option>
@@ -981,9 +994,9 @@ export function Quizzes() {
 
               <Button
                 className="w-full text-sm sm:text-base"
-                disabled={!newQuizTopic.trim() || isGenerating || !user || !navigator.onLine}
+                disabled={!newQuizTopic.trim() || isGenerating || !user || !isOnline}
                 onClick={generateQuiz}
-                title={!user ? "Please login to generate quizzes" : !navigator.onLine ? "AI Quiz generation requires an internet connection" : ""}
+                title={!user ? "Please login to generate quizzes" : !isOnline ? "AI Quiz generation requires an internet connection" : ""}
               >
                 {isGenerating ? (
                   <>
@@ -1000,7 +1013,7 @@ export function Quizzes() {
                     </span>
                     <span className="sm:hidden">Login Required</span>
                   </>
-                ) : !navigator.onLine ? (
+                ) : !isOnline ? (
                   <>
                     <span className="hidden sm:inline">Offline (Disabled)</span>
                     <span className="sm:hidden">Offline</span>
@@ -1118,10 +1131,10 @@ export function Quizzes() {
                                     : "bg-red-100 text-red-700 border-red-200"
                                   }`}
                               >
-                                {historyItem.difficulty
+                                {(historyItem.difficulty || "medium")
                                   .charAt(0)
                                   .toUpperCase() +
-                                  historyItem.difficulty.slice(1)}
+                                  (historyItem.difficulty || "medium").slice(1)}
                               </Badge>
                             </div>
                             <p className="text-xs sm:text-sm text-gray-600 mb-1">

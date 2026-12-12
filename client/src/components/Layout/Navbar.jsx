@@ -30,6 +30,18 @@ export function Navbar() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Close mobile menu on Escape key
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileMenuOpen]);
+
   const handleSignOut = async () => {
     try {
       await signOut(auth);
@@ -111,7 +123,7 @@ export function Navbar() {
                         {userProfile?.name || user.displayName || "User"}
                       </span>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                    <Button variant="ghost" size="sm" onClick={handleSignOut} aria-label="Sign out" title="Sign out">
                       <LogOut className="h-4 w-4" />
                     </Button>
                   </div>
@@ -146,6 +158,15 @@ export function Navbar() {
             </div>
           </div>
         </div>
+
+        {/* Mobile Menu Backdrop */}
+        {isMobileMenuOpen && (
+          <div
+            className="fixed inset-0 top-16 bg-black/30 backdrop-blur-xs z-40 md:hidden"
+            onClick={closeMobileMenu}
+            aria-hidden="true"
+          />
+        )}
 
         {/* Mobile Menu */}
         <div

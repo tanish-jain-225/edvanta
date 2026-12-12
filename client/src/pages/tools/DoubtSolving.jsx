@@ -43,6 +43,23 @@ export function DoubtSolving() {
     }
   };
 
+  const handleMessageContainerClick = (e) => {
+    const copyBtn = e.target.closest("[data-copy-code-id]");
+    if (!copyBtn) return;
+    const codeId = copyBtn.getAttribute("data-copy-code-id");
+    const codeEl = document.getElementById(codeId);
+    if (!codeEl || !navigator.clipboard) return;
+    navigator.clipboard.writeText(codeEl.innerText).then(() => {
+      const prevHtml = copyBtn.innerHTML;
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => {
+        copyBtn.innerHTML = prevHtml;
+      }, 1200);
+    }).catch((err) => {
+      console.error("Failed to copy code:", err);
+    });
+  };
+
   const formatUserContent = (content) => {
     if (!content || typeof content !== "string") return "";
     // Simplified formatting for user messages with explicit white text and XSS escaping
@@ -190,20 +207,12 @@ export function DoubtSolving() {
         <div class="relative group my-2">
           <button
             class="absolute top-2 right-2 z-10 bg-white/80 hover:bg-gray-200 cursor-pointer border border-gray-200 rounded px-2 py-1 text-xs text-gray-700 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
-            onclick="(function(){
-              const code = document.getElementById('${codeId}');
-              if (code) {
-                navigator.clipboard.writeText(code.innerText);
-                const btn = event.currentTarget;
-                const prev = btn.innerText;
-                btn.innerText = 'Copied!';
-                setTimeout(()=>{btn.innerText = prev}, 1200);
-              }
-            })()"
+            data-copy-code-id="${codeId}"
             type="button"
             title="Copy to clipboard"
+            aria-label="Copy code to clipboard"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="inline w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16h8a2 2 0 002-2V8a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="inline w-5 h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16h8a2 2 0 002-2V8a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" /></svg>
           </button>
           <pre class="bg-gray-100 p-3 rounded-lg overflow-x-auto my-2"><code id="${codeId}" class="language-${lang}">${code}</code></pre>
         </div>
@@ -427,6 +436,7 @@ export function DoubtSolving() {
                     {/* Message Content */}
                     <div
                       className={contentClasses}
+                      onClick={!isUserMessage ? handleMessageContainerClick : undefined}
                       dangerouslySetInnerHTML={{
                         __html: isUserMessage
                           ? formatUserContent(message.content)

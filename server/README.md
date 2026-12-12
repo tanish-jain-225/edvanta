@@ -29,7 +29,7 @@ Works seamlessly across all hosting platforms without configuration:
 - 🗺️ **Learning Roadmaps** - Personalized learning paths with direct parameter syncing, milestone state updates and persistent DB updates.
 - 👨‍🏫 **AI Tutor** - Interactive tutoring with voice & text support, featuring robust try-except exception containment to handle API quota limits (429) gracefully without returning 500 and a connection test route returning 503 on service unavailability.
 - 📊 **User Analytics** - Comprehensive learning progress & performance tracking.
-- 🎬 **Visual Content Explorer** - Client-side YouTube API integration (no backend required).
+- 🎬 **Visual Content Explorer** - Backend YouTube Data API v3 proxy (`GET /api/videos/search`) with caching and curated educational fallback.
 - 📄 **Resume Analyzer** - AI-powered resume feedback, scoring and job role mapping with Cloudinary-backed uploads.
 
 ### **Robust Architecture**
@@ -99,7 +99,8 @@ The server auto-detects the environment and configures itself automatically.
 server/
 ├── app.py                   # Local development entry point
 ├── requirements.txt         # Production dependencies (Vercel optimized <250MB)
-├── requirements-dev.txt     # Testing and development dependencies (pytest, cov, mock)
+├── requirements-dev.txt     # Testing and development dependencies (pytest, cov, ruff, black)
+├── pyproject.toml           # Ruff and Black lint/formatting configuration
 ├── runtime.txt              # Python runtime version
 ├── vercel.json              # Vercel serverless configuration
 ├── pytest.ini               # Pytest async and discovery configuration
@@ -129,10 +130,12 @@ server/
 │       ├── ai_utils.py      # Gemini AI integration
 │       ├── mongo_utils.py   # MongoDB helper functions & resilient reconnects
 │       └── quizzes_utils.py # Quiz parsing & bounds validation helpers
-└── tests/                   # Pytest test suite (63 automated tests)
-    ├── test_auth.py         # Authentication decorator & header tests
+└── tests/                   # Pytest test suite (automated unit & integration tests)
+    ├── test_ai_utils.py     # Centralized AI utility & JSON repair tests
+    ├── test_auth.py         # Authentication decorator & IDOR tests
     ├── test_chatbot.py      # Chatbot message & history tests
-    ├── test_health.py       # Health check & runtime feature tests
+    ├── test_health.py       # Health check, CORS & security header tests
+    ├── test_mongo_utils.py  # MongoDB helper & ObjectId tests
     ├── test_quizzes.py      # Quiz generation, evaluation & IDOR deletion tests
     ├── test_resume.py       # Resume analysis & history tests
     ├── test_roadmap.py      # Roadmap generation, milestones & PDF tests
@@ -536,11 +539,15 @@ The server has a full test suite built with `pytest` and `pytest-flask`, located
 # 1. Install development and testing dependencies
 pip install -r requirements-dev.txt
 
-# 2. Run all 63 unit and integration tests
+# 2. Run all unit and integration tests
 pytest
 
 # 3. Run tests with code coverage report
 pytest --cov=app --cov-report=term-missing tests/
+
+# 4. Run linting and formatting checks
+ruff check .
+black --check .
 ```
 
 Test coverage includes authentication, chatbot, health routes, quizzes (including IDOR checks), roadmaps, resume analysis, AI tutor, user statistics, schema validation, and video search. External calls to Google Gemini AI and MongoDB are mocked with fixtures for reliable, hermetic test runs.

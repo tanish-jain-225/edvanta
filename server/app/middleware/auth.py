@@ -2,12 +2,15 @@
 
 Verifies Firebase / Google Auth tokens when provided and prevents IDOR / BOLA attacks.
 """
-import os
-import json
+
 import base64
+import json
 import logging
+import os
 from functools import wraps
-from flask import request, jsonify, current_app
+
+from flask import current_app, jsonify, request
+
 from app.config import Config
 
 logger = logging.getLogger(__name__)
@@ -60,25 +63,25 @@ def verify_token(token: str) -> dict:
     # Extract unverified claims to determine project ID if not set in environment
     unverified = _get_unverified_jwt_claims(token)
     project_id = (
-        os.getenv("FIREBASE_PROJECT_ID") or 
-        os.getenv("GOOGLE_CLOUD_PROJECT") or 
-        os.getenv("GCP_PROJECT") or 
-        os.getenv("VITE_FIREBASE_PROJECT_ID") or
-        unverified.get("aud") or
-        (unverified.get("iss", "").split("https://securetoken.google.com/")[-1] if "https://securetoken.google.com/" in unverified.get("iss", "") else None)
+        os.getenv("FIREBASE_PROJECT_ID")
+        or os.getenv("GOOGLE_CLOUD_PROJECT")
+        or os.getenv("GCP_PROJECT")
+        or os.getenv("VITE_FIREBASE_PROJECT_ID")
+        or unverified.get("aud")
+        or (
+            unverified.get("iss", "").split("https://securetoken.google.com/")[-1]
+            if "https://securetoken.google.com/" in unverified.get("iss", "")
+            else None
+        )
     )
 
     # Strategy 1: Google OAuth2 ID token verification (uses Google public certs; works on Vercel/serverless without credentials)
     try:
-        from google.oauth2 import id_token as google_id_token
         from google.auth.transport import requests as google_requests
+        from google.oauth2 import id_token as google_id_token
 
         req = google_requests.Request()
-        decoded = google_id_token.verify_firebase_token(
-            token,
-            req,
-            audience=project_id
-        )
+        decoded = google_id_token.verify_firebase_token(token, req, audience=project_id)
         if decoded:
             decoded["uid"] = decoded.get("uid") or decoded.get("sub") or decoded.get("user_id")
             decoded["email"] = decoded.get("email")
@@ -89,7 +92,8 @@ def verify_token(token: str) -> dict:
     # Strategy 2: Firebase Admin SDK (if initialized with service account or project options)
     try:
         import firebase_admin
-        from firebase_admin import auth as fb_auth, credentials
+        from firebase_admin import auth as fb_auth
+        from firebase_admin import credentials
 
         global _firebase_initialized
         if not _firebase_initialized:
@@ -97,7 +101,9 @@ def verify_token(token: str) -> dict:
                 firebase_admin.get_app()
                 _firebase_initialized = True
             except ValueError:
-                service_account_raw = os.getenv("FIREBASE_SERVICE_ACCOUNT_KEY") or os.getenv("FIREBASE_SERVICE_ACCOUNT")
+                service_account_raw = os.getenv("FIREBASE_SERVICE_ACCOUNT_KEY") or os.getenv(
+                    "FIREBASE_SERVICE_ACCOUNT"
+                )
                 cred = None
                 if service_account_raw:
                     try:
@@ -138,6 +144,7 @@ def verify_token(token: str) -> dict:
 
 def require_auth(f):
     """Decorator to require a valid authentication token on protected endpoints."""
+
     @wraps(f)
     def wrapper(*args, **kwargs):
         if request.method == "OPTIONS":
@@ -154,7 +161,12 @@ def require_auth(f):
 
         user = verify_token(token)
         if not user:
-            return jsonify({"error": "Invalid or expired authorization token", "code": "INVALID_TOKEN"}), 401
+            return (
+                jsonify(
+                    {"error": "Invalid or expired authorization token", "code": "INVALID_TOKEN"}
+                ),
+                401,
+            )
 
         request.user = user
         return f(*args, **kwargs)
@@ -169,6 +181,5 @@ def verify_user_ownership(requested_email: str) -> bool:
 
     auth_email = request.user.get("email")
     if auth_email and requested_email:
-        return auth_email.strip().lower() == requested_email.strip().lower()
-    return True
-
+        return str(auth_email).strip().lower() == str(requested_email).strip().lower()
+    return False

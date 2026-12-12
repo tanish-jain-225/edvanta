@@ -55,7 +55,9 @@ export const queueSyncAction = (userEmail, type, data) => {
     
     queue.push(newAction);
     localStorage.setItem(queueKey, JSON.stringify(queue));
-    console.log(`[Offline Storage] Queued action: ${type}`, newAction);
+    if (import.meta.env.DEV) {
+      console.log(`[Offline Storage] Queued action: ${type}`, newAction);
+    }
     return newAction.id;
   } catch (error) {
     console.error("Error queueing sync action:", error);
@@ -182,7 +184,9 @@ export const processSyncQueue = async (userEmail) => {
   if (queue.length === 0) return;
 
   isSyncing = true;
-  console.log(`[Offline Sync] Processing ${queue.length} actions for ${userEmail}...`);
+  if (import.meta.env.DEV) {
+    console.log(`[Offline Sync] Processing ${queue.length} actions for ${userEmail}...`);
+  }
 
   const remainingActions = [];
   let isChatChanged = false;
@@ -279,11 +283,29 @@ export const processSyncQueue = async (userEmail) => {
         }
 
         case "DELETE_QUIZ": {
-          const result = await api.delete(`/api/tools/quizzes/${action.data.quizId}`);
+          const result = await api.delete(
+            `/api/tools/quizzes/${action.data.quizId}?user_email=${encodeURIComponent(
+              userEmail
+            )}`
+          );
           if (!result.success && result.status !== 404) {
             throw new Error(result.error?.message || "Quiz deletion sync failed");
           }
           isQuizChanged = true;
+          break;
+        }
+
+        case "UPDATE_ROADMAP_PROGRESS": {
+          const result = await api.put(
+            `/api/roadmap/${action.data.roadmapId}?user_email=${encodeURIComponent(
+              userEmail
+            )}`,
+            action.data.progressData
+          );
+          if (!result.success && result.status !== 404) {
+            throw new Error(result.error?.message || "Roadmap progress sync failed");
+          }
+          isRoadmapChanged = true;
           break;
         }
 
@@ -302,7 +324,9 @@ export const processSyncQueue = async (userEmail) => {
 
         case "DELETE_RESUME": {
           const result = await api.delete(
-            `/api/resume/history/${action.data.resumeId}`
+            `/api/resume/history/${action.data.resumeId}?user_email=${encodeURIComponent(
+              userEmail
+            )}`
           );
           if (!result.success && result.status !== 404) {
             throw new Error(result.error?.message || "Resume deletion sync failed");
@@ -339,5 +363,7 @@ export const processSyncQueue = async (userEmail) => {
     window.dispatchEvent(new CustomEvent("edvanta-sync-complete", { detail: { type: "resume" } }));
   }
 
-  console.log(`[Offline Sync] Sync complete. ${remainingActions.length} items remain in queue.`);
+  if (import.meta.env.DEV) {
+    console.log(`[Offline Sync] Sync complete. ${remainingActions.length} items remain in queue.`);
+  }
 };

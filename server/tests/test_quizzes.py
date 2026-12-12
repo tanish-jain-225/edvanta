@@ -1,5 +1,7 @@
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
+
 from app import create_app
 
 
@@ -22,19 +24,15 @@ def test_generate_quiz_success(mock_create, client):
                 "id": "q1",
                 "question": "What is self in Python?",
                 "options": ["A class", "The instance itself", "A method"],
-                "correctAnswer": "The instance itself"
+                "correctAnswer": "The instance itself",
             }
-        ]
+        ],
     }
     mock_create.return_value = mock_quiz_data
 
-    payload = {
-        "topic": "Python OOP",
-        "difficulty": "medium",
-        "numberOfQuestions": 5
-    }
+    payload = {"topic": "Python OOP", "difficulty": "medium", "numberOfQuestions": 5}
     response = client.post("/api/quizzes/generate", json=payload)
-    
+
     assert response.status_code == 200
     data = response.get_json()
     assert data["topic"] == "Python OOP"
@@ -66,12 +64,12 @@ def test_manage_quizzes_get(mock_col, client):
         "topic": "Databases",
         "difficulty": "hard",
         "questions": [{}, {}],
-        "created_by": "test@example.com"
+        "created_by": "test@example.com",
     }
     mock_col.find.return_value = [mock_quiz]
 
     response = client.get("/api/tools/quizzes?user_email=test@example.com")
-    
+
     assert response.status_code == 200
     data = response.get_json()
     assert len(data) == 1
@@ -91,10 +89,10 @@ def test_manage_quizzes_post(mock_col, client):
         "topic": "Web Security",
         "difficulty": "medium",
         "questions": [{}],
-        "user_email": "test@example.com"
+        "user_email": "test@example.com",
     }
     response = client.post("/api/tools/quizzes", json=payload)
-    
+
     assert response.status_code == 200
     data = response.get_json()
     assert "Quiz saved successfully" in data["message"]
@@ -113,18 +111,15 @@ def test_submit_quiz_evaluation(mock_col, client):
                 "id": "q1",
                 "question": "What is 2+2?",
                 "options": ["3", "4", "5"],
-                "correctAnswer": "4"
+                "correctAnswer": "4",
             }
-        ]
+        ],
     }
     mock_col.find_one.return_value = mock_quiz
 
-    payload = {
-        "quiz_id": "quiz-123",
-        "answers": [{"id": "q1", "answer": "4"}]
-    }
+    payload = {"quiz_id": "quiz-123", "answers": [{"id": "q1", "answer": "4"}]}
     response = client.post("/api/quizzes/submit", json=payload)
-    
+
     assert response.status_code == 200
     data = response.get_json()
     assert data["score"] == 1
@@ -143,14 +138,14 @@ def test_create_quiz_utility_success():
             {
                 "question": "What is Python?",
                 "options": ["Snake", "Language", "Car"],
-                "correct_answer": 1
+                "correct_answer": 1,
             },
             {
                 "question": "What is 1+1?",
                 "options": ["2", "3"],
-                "correct_answer": "0"  # String index
-            }
-        ]
+                "correct_answer": "0",  # String index
+            },
+        ],
     }
 
     with patch("app.utils.quizzes_utils.generate_quiz_content", return_value=mock_ai_result):
@@ -177,5 +172,68 @@ def test_delete_quiz_with_ownership(mock_get_col, client):
     assert response.status_code == 200
     data = response.get_json()
     assert "deleted successfully" in data["message"]
-    mock_q_col.delete_one.assert_called_once_with({"id": "quiz-123", "created_by": "test@example.com"})
+    mock_q_col.delete_one.assert_called_once_with(
+        {"id": "quiz-123", "created_by": "test@example.com"}
+    )
 
+
+@patch("app.routes.quizzes.get_collections")
+def test_submit_quiz_empty_questions_and_malformed_answers(mock_get_col, client):
+    """Test submit_quiz safely handles empty question lists without ZeroDivisionError."""
+    mock_q_col = MagicMock()
+    mock_q_col.find_one.return_value = {"id": "empty-quiz", "questions": []}
+    mock_get_col.return_value = (MagicMock(), mock_q_col, MagicMock())
+
+    resp = client.post(
+        "/api/quizzes/submit",
+        json={"quiz_id": "empty-quiz", "answers": [{"bad": "shape"}]},
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["score"] == 0
+    assert data["percentage"] == 0
+
+
+@patch("app.routes.quizzes.get_collections")
+def test_quiz_history_crud(mock_get_col, client):
+    """Test GET, POST, and DELETE /api/quiz-history."""
+    mock_qh_col = MagicMock()
+    mock_qh_col.find.return_value.sort.return_value = [
+        {"_id": "mongo1", "id": "h1", "topic": "Python", "percentage": 90}
+    ]
+    mock_qh_col.insert_one.return_value = MagicMock(inserted_id="mongo2")
+    mock_qh_col.delete_many.return_value = MagicMock(deleted_count=1)
+    mock_get_col.return_value = (MagicMock(), MagicMock(), mock_qh_col)
+
+    headers = {"Authorization": "Bearer dev-token-test@example.com"}
+    get_resp = client.get("/api/quiz-history?user_email=test@example.com", headers=headers)
+    assert get_resp.status_code == 200
+    assert len(get_resp.get_json()) == 1
+
+    post_resp = client.post(
+        "/api/quiz-history",
+        json={"topic": "Python", "percentage": 100, "user_email": "test@example.com"},
+        headers=headers,
+    )
+    assert post_resp.status_code == 201
+
+    del_resp = client.delete("/api/quiz-history?user_email=test@example.com", headers=headers)
+    assert del_resp.status_code == 200
+    assert del_resp.get_json()["deleted_count"] == 1
+
+
+@patch("app.routes.quizzes.get_collections")
+def test_delete_quiz_authenticated_scopes_to_token_user(mock_get_col, client):
+    """Test DELETE without query user_email still scopes delete query to authenticated user."""
+    mock_q_col = MagicMock()
+    mock_q_col.delete_one.return_value = MagicMock(deleted_count=0)
+    mock_get_col.return_value = (MagicMock(), mock_q_col, MagicMock())
+
+    resp = client.delete(
+        "/api/tools/quizzes/quiz-999",
+        headers={"Authorization": "Bearer dev-token-owner@example.com"},
+    )
+    assert resp.status_code == 404
+    mock_q_col.delete_one.assert_called_once_with(
+        {"id": "quiz-999", "created_by": "owner@example.com"}
+    )

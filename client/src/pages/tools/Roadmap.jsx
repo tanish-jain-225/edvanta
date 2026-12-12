@@ -82,8 +82,22 @@ export function Roadmap() {
   const [searchTerm, setSearchTerm] = useState("");
   const [customGoal, setCustomGoal] = useState("");
   const [customBackground, setCustomBackground] = useState("");
-  const [customDuration, setCustomDuration] = useState(null);
+  const [customDuration, setCustomDuration] = useState("");
   const [savedRoadmaps, setSavedRoadmaps] = useState([]);
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [deletingRoadmapId, setDeletingRoadmapId] = useState(null);
@@ -228,7 +242,7 @@ export function Roadmap() {
       const result = await edvantaAPI.generateRoadmap(
         customGoal,
         customBackground,
-        parseInt(customDuration),
+        parseInt(customDuration, 10) || 12,
         user.email
       );
 
@@ -557,7 +571,7 @@ export function Roadmap() {
             </div>
           ) : (
             <div className="space-y-3">
-              {!navigator.onLine && (
+              {!isOnline && (
                 <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg text-orange-800 flex items-start gap-3 text-sm">
                   <AlertCircle className="w-5 h-5 flex-shrink-0 text-orange-500 mt-0.5" />
                   <div>
@@ -579,7 +593,7 @@ export function Roadmap() {
                   placeholder="Eg. Become a Data Scientist"
                   value={customGoal}
                   onChange={(e) => setCustomGoal(e.target.value)}
-                  disabled={!navigator.onLine}
+                  disabled={!isOnline}
                 />
               </div>
 
@@ -595,7 +609,7 @@ export function Roadmap() {
                   placeholder="Eg. 3 years in software development, familiar with Python and data analysis"
                   value={customBackground}
                   onChange={(e) => setCustomBackground(e.target.value)}
-                  disabled={!navigator.onLine}
+                  disabled={!isOnline}
                 />
               </div>
 
@@ -611,13 +625,9 @@ export function Roadmap() {
                   type="number"
                   placeholder="Eg. 12"
                   value={customDuration || ""}
-                  onChange={(e) =>
-                    setCustomDuration(
-                      e.target.value ? parseInt(e.target.value) : null
-                    )
-                  }
+                  onChange={(e) => setCustomDuration(e.target.value)}
                   min="1"
-                  disabled={!navigator.onLine}
+                  disabled={!isOnline}
                 />
               </div>
 
@@ -636,7 +646,7 @@ export function Roadmap() {
                   !user ||
                   !customGoal?.trim() ||
                   !customBackground?.trim() ||
-                  !navigator.onLine
+                  !isOnline
                 }
               >
                 {isGenerating ? (
@@ -644,7 +654,7 @@ export function Roadmap() {
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     Generating your roadmap...
                   </>
-                ) : !navigator.onLine ? (
+                ) : !isOnline ? (
                   <>
                     Offline (Disabled)
                   </>
@@ -737,20 +747,20 @@ export function Roadmap() {
                     </CardTitle>
                     <CardDescription className="text-xs mt-1">
                       Created: {roadmap.dateCreated} • Duration:{" "}
-                      {calculateTotalDuration(roadmap.data.nodes, roadmap.duration)}
+                      {calculateTotalDuration(roadmap.data?.nodes, roadmap.duration)}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="px-4 pb-4 flex-grow flex flex-col">
-                    {roadmap.data.nodes && (
+                    {roadmap.data?.nodes && (
                       <div className="mb-3">
                         <div className="flex justify-between text-xs font-semibold text-gray-500 mb-1">
                           <span>Progress</span>
-                          <span>{getRoadmapProgress(roadmap.data.nodes)}%</span>
+                          <span>{getRoadmapProgress(roadmap.data?.nodes)}%</span>
                         </div>
                         <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden border border-gray-200/50">
                           <div 
                             className="bg-primary h-full rounded-full transition-all duration-500" 
-                            style={{ width: `${getRoadmapProgress(roadmap.data.nodes)}%` }}
+                            style={{ width: `${getRoadmapProgress(roadmap.data?.nodes)}%` }}
                           ></div>
                         </div>
                       </div>
@@ -769,7 +779,7 @@ export function Roadmap() {
                             {skill}
                           </Badge>
                         ))}
-                        {roadmap.data.nodes &&
+                        {roadmap.data?.nodes &&
                           roadmap.data.nodes.length > 3 && (
                             <Badge variant="outline" className="text-xs">
                               +{roadmap.data.nodes.length - 3} more

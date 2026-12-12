@@ -68,8 +68,10 @@ export class APIClient {
     };
     this.retryAttempts = 3;
     this.retryDelay = 1000; // ms
-    
-    console.log(`🌐 API Client initialized with base URL: ${this.baseURL}`);
+
+    if (import.meta.env.DEV) {
+      console.log(`API Client initialized with base URL: ${this.baseURL}`);
+    }
   }
 
   // Enhanced fetch with retry logic and proper error handling
@@ -81,11 +83,11 @@ export class APIClient {
       throw offlineError;
     }
 
-    try {
-      const controller = new AbortController();
-      const timeoutMs = options.timeout || 60000; // Allow custom timeout or default to 60s
-      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const controller = new AbortController();
+    const timeoutMs = options.timeout || 60000; // Allow custom timeout or default to 60s
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
+    try {
       const requestHeaders = {
         ...this.defaultHeaders,
         ...options.headers,
@@ -113,8 +115,6 @@ export class APIClient {
         headers: requestHeaders,
       });
 
-      clearTimeout(timeoutId);
-
       return response;
     } catch (error) {
       // Don't retry if offline
@@ -130,6 +130,8 @@ export class APIClient {
         return this.fetchWithRetry(url, options, attempts - 1);
       }
       throw error;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
@@ -201,17 +203,13 @@ export class APIClient {
     }
     
     try {
-      console.log(`🔗 API Call: ${options.method || 'GET'} ${endpoint}`);
-      
       const response = await this.fetchWithRetry(url, options);
       const result = await this.processResponse(response, endpoint);
-      
-      if (result.success) {
-        console.log(`✅ API Success: ${endpoint}`);
-      } else {
-        console.warn(`⚠️ API Error: ${endpoint}`, result.error);
+
+      if (!result.success) {
+        console.warn(`API Error: ${endpoint}`, result.error);
       }
-      
+
       return result;
     } catch (error) {
       console.error(`💥 Network Error: ${endpoint}`, error);
@@ -235,16 +233,22 @@ export class APIClient {
     }
   }
 
-  // Convenience methods for different HTTP verbs
-  async get(endpoint, params = {}) {
-    const url = new URL(`${this.baseURL}${endpoint}`);
+  // Build endpoint path with query parameters safely
+  _buildEndpointWithParams(endpoint, params = {}) {
+    const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
       if (value !== null && value !== undefined) {
-        url.searchParams.append(key, value);
+        searchParams.append(key, String(value));
       }
     });
+    const queryString = searchParams.toString();
+    if (!queryString) return endpoint;
+    return `${endpoint}${endpoint.includes('?') ? '&' : '?'}${queryString}`;
+  }
 
-    return this.call(url.pathname + url.search);
+  // Convenience methods for different HTTP verbs
+  async get(endpoint, params = {}) {
+    return this.call(this._buildEndpointWithParams(endpoint, params));
   }
 
   async post(endpoint, data = {}) {
@@ -262,14 +266,7 @@ export class APIClient {
   }
 
   async delete(endpoint, params = {}) {
-    const url = new URL(`${this.baseURL}${endpoint}`);
-    Object.entries(params).forEach(([key, value]) => {
-      if (value !== null && value !== undefined) {
-        url.searchParams.append(key, value);
-      }
-    });
-
-    return this.call(url.pathname + url.search, {
+    return this.call(this._buildEndpointWithParams(endpoint, params), {
       method: 'DELETE',
     });
   }

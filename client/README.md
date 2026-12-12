@@ -111,7 +111,6 @@ client/
 └── src/
     ├── App.jsx            # Root component with React Router setup
     ├── main.jsx           # React 18 entry point with StrictMode
-    ├── App.css            # Global application styles
     ├── index.css          # TailwindCSS imports and base styles
     ├── assets/            # Static assets and images
     ├── components/
@@ -134,6 +133,7 @@ client/
     ├── hooks/             # Custom React hooks
     │   ├── helper.js      # API base URL helper
     │   ├── useAuth.js     # Firebase authentication hook
+    │   ├── useChat.js     # Chat session & offline sync hook
     │   └── useResponsive.js # Responsive design utilities
     ├── lib/               # Core utilities and configuration
     │   ├── api.js, api.test.js # Centralized API client, useAPICall hook & tests
@@ -192,11 +192,11 @@ The `package.json` scripts are small but important — here's what each does and
 
 Routing is defined in `src/App.jsx` using React Router v7. Typical structure:
 
-- Top-level routes: `/` (Home), `/dashboard`, `/tools/*` (nested tool routes)
-- Auth routes: `/login`, `/signup`
-- Tools are nested under `/tools` with subroutes for each tool (e.g., `/tools/quizzes`, `/tools/doubt`)
+- Top-level routes: `/` (Home), `/dashboard`, `/tools/*`
+- Auth routes: `/auth/login`, `/auth/signup`
+- Tool routes: `/tools/doubt-solving`, `/tools/quizzes`, `/tools/conversational-tutor`, `/tools/roadmap`, `/tools/visual-content`, `/tools/resume-analysis`
 
-Protected routes use a `RequireAuth` wrapper (see `src/hooks/useAuth.js`) which checks Firebase auth state and redirects to `/login` if unauthenticated.
+Protected routes use the `ProtectedRoute` wrapper (see `src/App.jsx`) which checks Firebase auth state via `useAuth` and redirects to `/` if unauthenticated.
 
 ## State management
 
@@ -267,7 +267,7 @@ The frontend includes a configured **Vitest** test suite with **happy-dom** and 
 
 Commands:
 ```bash
-npm run test        # Run complete Vitest suite (28 passing tests)
+npm run test        # Run complete Vitest suite
 npm run test:watch  # Interactive watch mode during development
 ```
 

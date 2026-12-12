@@ -1,6 +1,8 @@
 """Unit tests for request validation middleware decorators."""
+
 import pytest
 from flask import Flask, jsonify, request
+
 from app.middleware.validation import validate_json, validate_query_params
 
 
@@ -10,7 +12,9 @@ def validation_app():
     app.config["TESTING"] = True
 
     @app.route("/test-json", methods=["POST"])
-    @validate_json(required_fields=["name", "age"], type_rules={"name": str, "age": int, "score": float})
+    @validate_json(
+        required_fields=["name", "age"], type_rules={"name": str, "age": int, "score": float}
+    )
     def test_json():
         return jsonify({"success": True, "data": request.get_json()})
 

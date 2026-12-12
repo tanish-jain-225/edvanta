@@ -354,7 +354,7 @@ export function useChat(user, authLoading) {
         setMessages(finalMessages);
 
         // Update local session with bot response
-        const finalSessions = chatSessions.map(s => {
+        const finalSessions = refreshedSessions.map(s => {
           if (s.id === sessionId) {
             const history = s.messages || [];
             // Remove temp messages and put real history
@@ -369,7 +369,7 @@ export function useChat(user, authLoading) {
           return s;
         });
         setChatSessions(finalSessions);
-        setCachedData(user.email, "final_sessions", finalSessions);
+        setCachedData(user.email, "chat_sessions", finalSessions);
       } else {
         throw new Error("Chat message failed");
       }
