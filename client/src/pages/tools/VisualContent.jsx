@@ -27,14 +27,27 @@ const VisualContent = () => {
     };
   }, []);
 
-  // Close video modal if going offline
+  // Close video modal on Escape key or when going offline
   useEffect(() => {
     if (!isOnline) {
       setSelectedVideo(null);
     }
   }, [isOnline]);
 
-  const searchVideos = useCallback(async () => {
+  useEffect(() => {
+    if (!selectedVideo) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedVideo(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedVideo]);
+
+  const searchVideos = useCallback(async (overrideQuery) => {
+    const queryToUse = typeof overrideQuery === 'string' ? overrideQuery : searchQuery;
+
     if (!navigator.onLine) {
       setError('Search is not available in offline mode.');
       setNotice('');
@@ -42,7 +55,7 @@ const VisualContent = () => {
       return;
     }
 
-    if (!searchQuery.trim()) {
+    if (!queryToUse.trim()) {
       setError('Please enter a search query');
       setNotice('');
       setHasSearched(true);
@@ -55,7 +68,7 @@ const VisualContent = () => {
     setHasSearched(true);
 
     try {
-      const response = await edvantaAPI.searchVideos(searchQuery);
+      const response = await edvantaAPI.searchVideos(queryToUse);
 
       if (!response.success) {
         throw new Error(response.error?.message || response.error || 'Failed to search videos');
@@ -127,10 +140,10 @@ const VisualContent = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-4xl font-bold text-gray-800 mb-8 text-center">
+    <div className="py-2 sm:py-4">
+      <div className="max-w-6xl mx-auto">
+        <div className="w-full">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-6 text-center">
             Visual Content Explorer
           </h1>
 
@@ -191,6 +204,25 @@ const VisualContent = () => {
                 <span>{notice}</span>
               </div>
             )}
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-gray-500">Quick topics:</span>
+              {['Python', 'React', 'Data Structures', 'Machine Learning', 'SQL'].map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery(topic);
+                    if (isOnline) {
+                      searchVideos(topic);
+                    }
+                  }}
+                  className="px-2.5 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200/70 transition-colors cursor-pointer"
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Video Grid */}
@@ -289,23 +321,30 @@ const VisualContent = () => {
 
         {/* Video Modal */}
         {selectedVideo && (
-          <div className="fixed inset-0 bg-black/70 bg-opacity-75 flex items-center justify-center z-[100] p-4">
-            <div className="bg-white max-w-4xl w-full max-h-[90vh] overflow-y-auto relative z-[100] rounded-2xl">
+          <div
+            className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-[100] p-4 sm:p-6"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedVideo(null);
+            }}
+          >
+            <div className="bg-white max-w-4xl w-full max-h-[90dvh] overflow-y-auto relative z-[100] rounded-2xl shadow-2xl">
               <div>
-                <div className="flex justify-between sticky top-0 bg-white z-[100] p-4 items-center gap-1">
-                  <h2 className="text-md font-bold text-gray-800 flex">
+                <div className="flex justify-between sticky top-0 bg-white z-[100] p-4 border-b items-center gap-3">
+                  <h2 className="text-sm sm:text-base font-bold text-gray-800 line-clamp-2">
                     {selectedVideo.snippet.title}
                   </h2>
                   <button
+                    type="button"
+                    aria-label="Close video modal"
                     onClick={() => setSelectedVideo(null)}
-                    className="text-gray-500 hover:text-gray-700 text-2xl relative z-[10001]"
+                    className="text-gray-500 hover:text-gray-800 w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-2xl flex-shrink-0 cursor-pointer"
                   >
                     ×
                   </button>
                 </div>
 
                 {/* Video Embed */}
-                <div className="aspect-video mb-4">
+                <div className="aspect-video mb-4 bg-black">
                   <iframe
                     src={`https://www.youtube.com/embed/${selectedVideo.id.videoId}`}
                     title={selectedVideo.snippet.title}
@@ -315,7 +354,7 @@ const VisualContent = () => {
                 </div>
 
                 {/* Video Info */}
-                <div className="space-y-2 p-2">
+                <div className="space-y-2 p-4">
                   <div>
                     <span className="font-semibold text-gray-700">Channel: </span>
                     <span className="text-gray-600">{selectedVideo.snippet.channelTitle}</span>

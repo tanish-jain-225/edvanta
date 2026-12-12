@@ -17,6 +17,8 @@ import {
   Mail,
   Lock,
   User,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { getFirebaseAuthErrorMessage } from "../../lib/utils";
 
@@ -26,6 +28,7 @@ export function Signup() {
     email: "",
     password: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -42,8 +45,8 @@ export function Signup() {
   };
 
   return (
-      <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center p-4">
-        <Card className="w-full max-w-xs sm:max-w-md my-20">
+      <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center p-4 sm:p-6">
+        <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="text-center px-4 sm:px-6">
             <div className="flex items-center justify-center mb-3 sm:mb-4">
               <img
@@ -96,49 +99,64 @@ export function Signup() {
               className="space-y-3 sm:space-y-4"
             >
               <div className="space-y-1 sm:space-y-2">
-                <label className="text-xs sm:text-sm font-medium">Full Name</label>
+                <label htmlFor="signup-name" className="text-xs sm:text-sm font-medium">Full Name</label>
                 <div className="relative">
-                  <User className="absolute left-3 top-2.5 sm:top-3 h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
+                  <User className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
                   <Input
+                    id="signup-name"
                     type="text"
+                    autoComplete="name"
                     placeholder="Enter your full name"
                     value={formData.name}
                     onChange={(e) => handleInputChange("name", e.target.value)}
-                    className="pl-9 sm:pl-10 text-sm sm:text-base py-2 sm:py-3"
+                    className="pl-10 text-sm sm:text-base"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-1 sm:space-y-2">
-                <label className="text-xs sm:text-sm font-medium">Email</label>
+                <label htmlFor="signup-email" className="text-xs sm:text-sm font-medium">Email</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 sm:top-3 h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
+                  <Mail className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
                   <Input
+                    id="signup-email"
                     type="email"
+                    autoComplete="email"
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
-                    className="pl-9 sm:pl-10 text-sm sm:text-base py-2 sm:py-3"
+                    className="pl-10 text-sm sm:text-base"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-1 sm:space-y-2">
-                <label className="text-xs sm:text-sm font-medium">Password</label>
+                <label htmlFor="signup-password" className="text-xs sm:text-sm font-medium">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 sm:top-3 h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
+                  <Lock className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
                   <Input
-                    type="password"
-                    placeholder="Create a password"
+                    id="signup-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Create a password (min. 6 characters)"
                     value={formData.password}
                     onChange={(e) =>
                       handleInputChange("password", e.target.value)
                     }
-                    className="pl-9 sm:pl-10 text-sm sm:text-base py-2 sm:py-3"
+                    className="pl-10 pr-10 text-sm sm:text-base"
                     required
+                    minLength={6}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 focus:outline-none"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
               </div>
 

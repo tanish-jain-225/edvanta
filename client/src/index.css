@@ -32,6 +32,11 @@
   --color-secondary: #ffc857;
   --color-secondary-foreground: white;
 
+  /* Custom breakpoints & shadows for Tailwind v4 */
+  --breakpoint-xs: 30rem;
+  --shadow-soft: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 10px 25px rgba(15, 23, 42, 0.1);
+
   /* Additional colors */
   --color-background: #f9fafb;
   --color-surface: #ffffff;
@@ -98,9 +103,7 @@
     font-family: "Poppins", "Inter", system-ui, -apple-system, sans-serif;
     font-weight: 700;
     line-height: 1.2;
-    /* Responsive text scaling */
     word-wrap: break-word;
-    hyphens: auto;
   }
 
   p {
@@ -598,4 +601,27 @@
 
 .animate-slide-down {
   animation: slide-down 0.3s ease-out;
+}
+
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+    width: 40%;
+  }
+  50% {
+    transform: translateX(60%);
+    width: 60%;
+  }
+  100% {
+    transform: translateX(250%);
+    width: 40%;
+  }
+}
+
+.animate-indeterminate {
+  animation: indeterminate 1.4s ease-in-out infinite;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.35s ease-out;
 }

@@ -1572,7 +1572,7 @@ export function ConversationalTutor() {
   }
 
   return (
-    <div className="container px-4 sm:px-6 lg:px-8 py-6 flex flex-col min-h-[85vh] gap-6 w-full max-w-full">
+    <div className="w-full max-w-6xl mx-auto py-2 sm:py-4 flex flex-col gap-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-4">
         <div className="text-center sm:text-left">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold">
@@ -1698,11 +1698,11 @@ export function ConversationalTutor() {
         </div>
       ) : (
         // Active session screen
-        <div className="flex flex-col lg:flex-row gap-6 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 w-full">
           {/* Chat area */}
-          <Card className="relative flex flex-col w-full overflow-y-auto max-h-[80vh] shadow-md">
+          <Card className="lg:col-span-2 relative flex flex-col w-full h-[70dvh] lg:h-[78dvh] overflow-hidden shadow-md">
             {/* Fixed Header */}
-            <CardHeader className="sticky top-0 z-10 bg-card pb-3 border-b shadow-sm">
+            <CardHeader className="flex-shrink-0 bg-card pb-3 border-b shadow-sm z-10">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <CardTitle className="text-xl truncate">
@@ -1742,7 +1742,7 @@ export function ConversationalTutor() {
               </div>
             </CardHeader>
             {/* Scrollable Chat Section */}
-            <div className="flex-1 relative">
+            <div className="flex-1 overflow-y-auto min-h-0 relative">
               <CardContent className="p-0 border-none bg-muted/20">
                 <div className="p-4 bg-background/70 custom-scrollbar chat-pattern">
                   <div className="flex flex-col space-y-4">
@@ -1952,7 +1952,7 @@ export function ConversationalTutor() {
           </Card>
 
           {/* Info panel */}
-          <Card className="relative flex flex-col w-full max-h-[80vh] overflow-y-auto shadow-md">
+          <Card className="lg:col-span-1 relative flex flex-col w-full lg:max-h-[78dvh] overflow-y-auto shadow-md">
             <CardHeader className="sticky top-0 z-10 bg-card pb-3 border-b shadow-sm">
               <CardTitle className="text-xl">Session Info</CardTitle>
             </CardHeader>

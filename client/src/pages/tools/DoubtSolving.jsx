@@ -296,17 +296,17 @@ export function DoubtSolving() {
   }
 
   return (
-    <div className="flex flex-col bg-gray-50 overflow-y-auto h-[90vh]">
-      {/* Header - Sticky */}
-      <div className="sticky top-0 left-0 right-0 bg-white border-b z-50 p-6 shadow-md">
-        <div className="flex items-center justify-between gap-4 w-full">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <MessageSquare className="h-6 w-6 text-blue-600 flex-shrink-0" />
+    <div className="flex flex-col bg-gray-50 h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.5rem)] rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
+      {/* Header */}
+      <div className="flex-shrink-0 bg-white border-b z-10 p-3 sm:p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 w-full">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600 flex-shrink-0" />
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 truncate">
+              <h1 className="text-lg sm:text-2xl lg:text-3xl font-bold text-gray-900 truncate">
                 AI Doubt Solving
               </h1>
-              <p className="text-base text-gray-600 truncate">
+              <p className="text-xs sm:text-sm text-gray-600 truncate">
                 Welcome {user.displayName || user.email?.split("@")[0]}! Get
                 instant help
               </p>
@@ -344,9 +344,9 @@ export function DoubtSolving() {
       </div>
 
       {/* Main Chat Container */}
-      <div className="flex flex-col">
+      <div className="flex-1 flex flex-col min-h-0">
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto bg-gray-50 p-6">
+        <div className="flex-1 overflow-y-auto min-h-0 bg-gray-50 p-3 sm:p-5">
           <div className="max-w-4xl mx-auto space-y-4">
             {messages.length === 0 && (
               <div className="text-center py-8 px-4">
@@ -383,7 +383,7 @@ export function DoubtSolving() {
                   ))}
                 </div>
 
-                <p className="text-xs text-gray-450 max-w-md mx-auto mt-8">
+                <p className="text-xs text-gray-500 max-w-md mx-auto mt-8">
                   Your conversations are automatically saved to your account (
                   {user.email?.split("@")[0]}...) and will persist across all
                   your devices.
@@ -399,7 +399,7 @@ export function DoubtSolving() {
               const isUserMessage = message.role === "user";
 
               // Message bubble styles based on sender
-              const messageBubbleClasses = `max-w-[85%] p-4 rounded-lg shadow-sm ${isUserMessage ? "bg-blue-600 text-white" : "bg-white border"
+              const messageBubbleClasses = `max-w-[90%] sm:max-w-[85%] min-w-0 overflow-hidden p-3 sm:p-4 rounded-xl shadow-sm ${isUserMessage ? "bg-blue-600 text-white" : "bg-white border"
                 }`;
 
               // Content styles based on sender
@@ -520,23 +520,24 @@ export function DoubtSolving() {
         </div>
       </div>
 
-      {/* Input Area - Sticky Footer */}
-      <div className="sticky bottom-0 left-0 right-0 border-t bg-white p-6 shadow-md z-50">
+      {/* Input Area */}
+      <div className="flex-shrink-0 border-t bg-white p-3 sm:p-5 shadow-sm z-10">
         <div className="max-w-4xl mx-auto">
-          <div className="flex gap-3">
+          <div className="flex gap-2 sm:gap-3">
             <Input
               ref={inputRef}
               value={currentMessage}
               onChange={(e) => setCurrentMessage(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Ask your question here..."
-              className="flex-1 h-12 text-base"
+              className="flex-1 h-11 sm:h-12 text-sm sm:text-base"
               disabled={isTyping}
             />
             <Button
               onClick={handleSendMessage}
               disabled={!currentMessage.trim() || isTyping}
-              className="px-4 h-12 flex-shrink-0 shadow-md hover:shadow-lg"
+              aria-label="Send message"
+              className="px-3.5 sm:px-4 h-11 sm:h-12 flex-shrink-0 shadow-md hover:shadow-lg"
             >
               <Send className="h-4 w-4" />
             </Button>
@@ -546,22 +547,28 @@ export function DoubtSolving() {
 
       {/* Chat History Modal */}
       {isHistoryOpen && (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-md h-[90vh] overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b bg-gray-50">
+        <div
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsHistoryOpen(false);
+          }}
+        >
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b bg-gray-50 flex-shrink-0">
               <h3 className="text-lg font-semibold text-gray-900">
                 Chat History
               </h3>
               <Button
                 variant="ghost"
                 size="sm"
+                aria-label="Close chat history"
                 onClick={() => setIsHistoryOpen(false)}
                 className="h-8 w-8 p-0"
               >
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="overflow-y-auto max-h-96">
+            <div className="flex-1 overflow-y-auto">
               {chatSessions.length === 0 ? (
                 <div className="p-6 text-center text-gray-600">
                   No chat sessions yet. Start a conversation to create your

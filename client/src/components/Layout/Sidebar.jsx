@@ -37,6 +37,7 @@ export function Sidebar({ className }) {
               <Link
                 key={item.name}
                 to={item.href}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   "sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200",
                   isActive

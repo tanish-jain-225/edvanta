@@ -31,6 +31,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import { toast } from "sonner";
 import { getCachedData, setCachedData, queueSyncAction } from "../../lib/offlineStorage";
 import { edvantaAPI } from "../../lib/api";
 
@@ -237,7 +238,7 @@ export function Quizzes() {
 
       // Only allow clearing if user is authenticated
       if (!user?.email) {
-        alert("Please login to manage quiz history.");
+        toast.error("Please login to manage quiz history.");
         return;
       }
 
@@ -259,7 +260,7 @@ export function Quizzes() {
       }
     } catch (error) {
       console.error("Failed to clear quiz history:", error);
-      alert("Failed to clear quiz history. Please try again.");
+      toast.error("Failed to clear quiz history. Please try again.");
     }
   };
 
@@ -268,7 +269,7 @@ export function Quizzes() {
 
     // Check if user is authenticated before generating quiz
     if (!user) {
-      alert("Please login to generate and save quizzes.");
+      toast.error("Please login to generate and save quizzes.");
       return;
     }
 
@@ -310,7 +311,7 @@ export function Quizzes() {
       }
     } catch (error) {
       console.error("Failed to generate quiz:", error);
-      alert("Failed to generate quiz. Please try again.");
+      toast.error("Failed to generate quiz. Please try again.");
     } finally {
       setIsGenerating(false);
     }
@@ -380,7 +381,7 @@ export function Quizzes() {
       }
     } catch (error) {
       console.error("Failed to delete quiz:", error);
-      alert("Failed to delete quiz. Please try again.");
+      toast.error("Failed to delete quiz. Please try again.");
     }
   };
 
@@ -518,7 +519,7 @@ export function Quizzes() {
       }
     } catch (error) {
       console.error("Failed to submit quiz:", error);
-      alert("Failed to submit quiz. Please try again.");
+      toast.error("Failed to submit quiz. Please try again.");
     }
   };
 
@@ -530,7 +531,7 @@ export function Quizzes() {
       // Pop Up showing results
       return (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[999] p-2 sm:p-4">
-          <div className="bg-white/90 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl shadow-2xl max-w-xs sm:max-w-2xl lg:max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+          <div className="bg-white/95 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl shadow-2xl max-w-[95vw] sm:max-w-2xl lg:max-w-4xl w-full max-h-[95dvh] sm:max-h-[90dvh] overflow-y-auto">
             {/* Results Header */}
             <div className="p-4 sm:p-6 text-center border-b border-white/20">
               <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-100 rounded-full flex items-center justify-center">
@@ -605,8 +606,7 @@ export function Quizzes() {
     return (
       <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[999] p-2 sm:p-4">
         <div
-          className="bg-white/90 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl shadow-2xl max-w-xs sm:max-w-2xl lg:max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh] flex flex-col"
-          style={{ minHeight: "400px" }}
+          className="bg-white/95 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl shadow-2xl max-w-[95vw] sm:max-w-2xl lg:max-w-4xl w-full max-h-[95dvh] sm:max-h-[90dvh] flex flex-col"
         >
           {/* Quiz Header - fixed at top */}
           <div className="p-4 sm:p-6 border-b border-white/20 sticky top-0 z-10 bg-white/90 backdrop-blur-md rounded-t-xl sm:rounded-t-2xl">
@@ -758,7 +758,7 @@ export function Quizzes() {
               <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
               {quizzes.map((quiz) => (
                 <Card
                   key={quiz.id}

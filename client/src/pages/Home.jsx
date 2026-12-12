@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 const HeroSpline = lazy(() => import("../components/ui/HeroSpline"));
 import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 import { Button } from "../components/ui/button";
 import {
   Card,
@@ -83,7 +84,7 @@ const comparisons = [
 ];
 
 function Home() {
-
+  const { user } = useAuth();
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -122,9 +123,9 @@ function Home() {
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center items-stretch gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {features.map((feature, index) => (
-              <Card key={index} className="group transition-all duration-300 hover:shadow-xl hover:-translate-y-2 border-border flex flex-col flex-1 min-w-72 max-w-96">
+              <Card key={index} className="group transition-all duration-300 hover:shadow-xl hover:-translate-y-2 border-border flex flex-col">
                 <CardHeader className="pb-4 flex flex-col items-start">
                   <div
                     className={`w-12 h-12 rounded-xl bg-gradient-to-r ${feature.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg flex-shrink-0`}
@@ -161,9 +162,9 @@ function Home() {
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center items-start gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
             {steps.map((step, index) => (
-              <div key={index} className="flex flex-col items-center text-center group flex-1 min-w-64 max-w-80">
+              <div key={index} className="flex flex-col items-center text-center group">
                 <div className="relative mb-8 flex items-center justify-center">
                   <div className="w-16 h-16 rounded-full bg-gradient-to-r from-primary to-primary-600 text-white text-2xl font-bold flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
                     {step.number}
@@ -204,32 +205,32 @@ function Home() {
           </div>
 
           <Card className="overflow-hidden shadow-xl border-border flex flex-col">
-            <CardHeader className="bg-gray-50/80 border-b border-border">
-              <div className="flex items-center justify-between w-full">
-                <div className="text-gray-900 font-medium flex-1 text-center">Features</div>
-                <div className="font-semibold text-primary text-lg flex-1 text-center">Edvanta</div>
-                <div className="font-semibold text-gray-600 flex-1 text-center">Others</div>
+            <CardHeader className="bg-gray-50/80 border-b border-border px-4 sm:px-6">
+              <div className="flex items-center justify-between w-full gap-2">
+                <div className="text-gray-900 font-medium flex-1 text-left sm:text-center text-sm sm:text-base">Features</div>
+                <div className="font-semibold text-primary text-sm sm:text-lg w-20 sm:flex-1 text-center">Edvanta</div>
+                <div className="font-semibold text-gray-600 text-sm sm:text-base w-20 sm:flex-1 text-center">Others</div>
               </div>
             </CardHeader>
             <CardContent className="p-0 flex flex-col">
               {comparisons.map((item, index) => (
                 <div
                   key={index}
-                  className={`flex items-center justify-between py-4 px-6 border-b border-border last:border-b-0 ${
+                  className={`flex items-center justify-between py-3.5 sm:py-4 px-4 sm:px-6 gap-2 border-b border-border last:border-b-0 ${
                     index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
                   } hover:bg-primary/5 transition-colors duration-200`}
                 >
-                  <div className="font-medium text-gray-900 text-sm lg:text-base flex-1">
+                  <div className="font-medium text-gray-900 text-xs sm:text-sm lg:text-base flex-1">
                     {item.feature}
                   </div>
-                  <div className="flex justify-center flex-1">
+                  <div className="flex justify-center w-20 sm:flex-1">
                     {item.edvanta ? (
                       <CheckCircle className="h-5 w-5 text-green-600" />
                     ) : (
                       <div className="w-5 h-5 rounded-full bg-gray-200"></div>
                     )}
                   </div>
-                  <div className="flex justify-center flex-1">
+                  <div className="flex justify-center w-20 sm:flex-1">
                     {item.others ? (
                       <CheckCircle className="h-5 w-5 text-green-600" />
                     ) : (
@@ -266,8 +267,8 @@ function Home() {
                 className="bg-white text-primary hover:bg-gray-50 border-white px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center"
                 asChild
               >
-                <Link to="/auth/signup">
-                  Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
+                <Link to={user ? "/dashboard" : "/auth/signup"}>
+                  {user ? "Go to Dashboard" : "Get Started Now"} <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </div>

@@ -148,6 +148,7 @@ export function Navbar() {
                 onClick={toggleMobileMenu}
                 className="p-2"
                 aria-label="Toggle mobile menu"
+                aria-expanded={isMobileMenuOpen}
               >
                 {isMobileMenuOpen ? (
                   <X className="h-6 w-6" />

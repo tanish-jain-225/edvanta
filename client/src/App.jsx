@@ -13,6 +13,7 @@ import { PageTransition } from "./components/ui/PageTransition";
 import { ScreenFatigueReminder } from "./components/ui/ScreenFatigueReminder";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import OfflineIndicator from "./components/ui/OfflineIndicator";
+import { Toaster } from "sonner";
 
 import { Component } from "react";
 
@@ -165,9 +166,9 @@ function useUnifiedLoading(location, authLoading) {
 // Layout Component for Dashboard Pages
 function DashboardLayout({ children }) {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50">
       <Sidebar />
-      <main className="md:ml-64 pt-16 p-3 sm:p-4 md:p-4 min-h-screen overflow-x-hidden">
+      <main className="md:ml-64 p-3 sm:p-5 lg:p-6 min-h-[calc(100dvh-4rem)] overflow-x-hidden">
         <PageTransition>{children}</PageTransition>
       </main>
     </div>
@@ -307,6 +308,7 @@ function App() {
     <Router>
       <ScrollToTop />
       <OfflineIndicator />
+      <Toaster position="top-right" richColors closeButton />
       <AppRoutes />
       <ScreenFatigueReminder />
     </Router>

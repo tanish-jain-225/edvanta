@@ -381,7 +381,7 @@ export function Dashboard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {CORE_TOOLS.map((tool) => (
             <Link
               key={tool.title}
@@ -417,37 +417,37 @@ export function Dashboard() {
           New to Edvanta? Start with these recommended tools
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-6">
-        <div className="space-y-4">
-          <div className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200">
-            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+      <CardContent className="px-4 sm:px-6">
+        <div className="space-y-3">
+          <Link to="/tools/doubt-solving" className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200 hover:border-blue-400 hover:shadow-sm transition-all">
+            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
               <span className="text-sm font-bold text-blue-600">1</span>
             </div>
             <div>
               <h4 className="font-medium text-gray-900">Try the Doubt Solver</h4>
               <p className="text-sm text-gray-600">Ask any question and get instant AI-powered answers</p>
             </div>
-          </div>
+          </Link>
 
-          <div className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200">
-            <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+          <Link to="/tools/roadmap" className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200 hover:border-purple-400 hover:shadow-sm transition-all">
+            <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
               <span className="text-sm font-bold text-purple-600">2</span>
             </div>
             <div>
               <h4 className="font-medium text-gray-900">Create a Learning Roadmap</h4>
               <p className="text-sm text-gray-600">Get a personalized path for any subject you want to learn</p>
             </div>
-          </div>
+          </Link>
 
-          <div className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200">
-            <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+          <Link to="/tools/quizzes" className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200 hover:border-green-400 hover:shadow-sm transition-all">
+            <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
               <span className="text-sm font-bold text-green-600">3</span>
             </div>
             <div>
               <h4 className="font-medium text-gray-900">Take a Quiz</h4>
               <p className="text-sm text-gray-600">Test your knowledge with AI-generated quizzes</p>
             </div>
-          </div>
+          </Link>
         </div>
       </CardContent>
     </Card>
@@ -651,28 +651,28 @@ export function Dashboard() {
   // ========================================================================
 
   return (
-    <div className="space-y-6 p-4">
+    <div className="space-y-5 sm:space-y-6 p-1 sm:p-2 lg:p-4 max-w-7xl mx-auto">
       {/* Welcome Header */}
-      <div className="bg-[#289da8] rounded-lg p-6 text-white">
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold mb-2 text-white">
-              Welcome back, {userProfile?.name || user?.displayName || "Learner"}! 👋
+      <div className="bg-gradient-to-r from-[#289da8] to-[#36898f] rounded-xl p-5 sm:p-6 text-white shadow-soft">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1.5 text-white truncate">
+              Welcome back, {userProfile?.name || user?.displayName || "Learner"}!
             </h1>
-            <p className="text-blue-100">
-              Ready to continue your learning journey? Let's make today productive!
+            <p className="text-sm sm:text-base text-white/90">
+              Ready to continue your learning journey? Let&apos;s make today productive!
             </p>
           </div>
-          <div className="hidden sm:block">
-            <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center">
-              <BookOpen className="w-10 h-10" />
+          <div className="hidden sm:block flex-shrink-0">
+            <div className="w-16 h-16 lg:w-20 lg:h-20 bg-white/15 rounded-full flex items-center justify-center">
+              <BookOpen className="w-8 h-8 lg:w-10 lg:h-10" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
         {renderStatsCards()}
       </div>
 

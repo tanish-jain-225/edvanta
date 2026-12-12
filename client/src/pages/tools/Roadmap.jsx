@@ -26,6 +26,7 @@ import {
   Calendar,
 } from "lucide-react";
 
+import { toast } from "sonner";
 import { useAuth } from "../../hooks/useAuth";
 import { getCachedData, setCachedData, queueSyncAction } from "../../lib/offlineStorage";
 import { edvantaAPI, api } from "../../lib/api";
@@ -400,7 +401,7 @@ export function Roadmap() {
       await fetchUserRoadmaps();
     } catch (error) {
       console.error("Error deleting roadmap:", error);
-      alert("Failed to delete roadmap. Please try again later.");
+      toast.error("Failed to delete roadmap. Please try again later.");
     } finally {
       setDeletingRoadmapId(null);
     }
@@ -450,7 +451,7 @@ export function Roadmap() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Error downloading roadmap:", error);
-      alert("Failed to download roadmap. Please try again.");
+      toast.error("Failed to download roadmap. Please try again.");
     }
   };
 
@@ -672,13 +673,13 @@ export function Roadmap() {
 
       {/* Generated Roadmaps Section */}
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
           <h2 className="text-xl font-bold text-gray-900">
             Your Generated Roadmaps
           </h2>
 
           {/* Search Bar for Generated Roadmaps */}
-          <div className="w-full max-w-xs">
+          <div className="w-full sm:max-w-xs">
             <Input
               placeholder="Search by goal..."
               value={searchTerm}
@@ -848,8 +849,13 @@ export function Roadmap() {
 
       {/* Roadmap Details Modal */}
       {showRoadmapModal && selectedRoadmap && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-black/40 flex items-center justify-center z-100 p-2 sm:p-4 transition-all duration-300 overflow-hidden">
-          <div className="bg-white/95 backdrop-filter rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] xs:max-h-[95vh] overflow-hidden border border-gray-100 flex flex-col">
+        <div
+          className="fixed inset-0 backdrop-blur-sm bg-black/40 flex items-center justify-center z-[100] p-2 sm:p-4 transition-all duration-300 overflow-hidden"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRoadmapModal(false);
+          }}
+        >
+          <div className="bg-white/95 backdrop-filter rounded-xl shadow-2xl w-full max-w-[95vw] sm:max-w-4xl max-h-[90dvh] overflow-hidden border border-gray-100 flex flex-col">
             {/* Modal Header */}
             <div className="sticky top-0 bg-white/80 backdrop-blur-sm z-10 border-b p-3 sm:p-4 rounded-t-xl">
               <div className="flex justify-between items-center">
