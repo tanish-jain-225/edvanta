@@ -1,6 +1,8 @@
+import { useState, useEffect } from "react";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Badge } from "../../components/ui/badge";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import {
   MessageSquare,
   Send,
@@ -16,6 +18,7 @@ import { useChat } from "../../hooks/useChat";
 
 export function DoubtSolving() {
   const { user, userProfile, loading: authLoading } = useAuth();
+  const [sessionToDelete, setSessionToDelete] = useState(null);
   
   const {
     messages,
@@ -60,10 +63,22 @@ export function DoubtSolving() {
     });
   };
 
+  // Close chat history modal on Escape key
+  useEffect(() => {
+    if (!isHistoryOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsHistoryOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isHistoryOpen, setIsHistoryOpen]);
+
   const formatUserContent = (content) => {
     if (!content || typeof content !== "string") return "";
     // Simplified formatting for user messages with explicit white text and XSS escaping
-    return `<p class="text-white">${escapeHtml(content).replace(/\n/g, "<br>")}</p>`;
+    return `<p class="text-white break-words [overflow-wrap:anywhere]">${escapeHtml(content).replace(/\n/g, "<br>")}</p>`;
   };
 
   const formatContent = (content) => {
@@ -98,7 +113,7 @@ export function DoubtSolving() {
     // Inline code (`code`)
     formatted = formatted.replace(
       /`([^`]+)`/g,
-      '<code class="bg-gray-100 px-1 rounded text-blue-600">$1</code>'
+      '<code class="bg-gray-100 px-1 rounded text-primary-700 break-all">$1</code>'
     );
     // Headings
     formatted = formatted.replace(
@@ -138,7 +153,7 @@ export function DoubtSolving() {
       (match, label, href) => {
         const isSafe = /^https?:\/\//i.test(href) || /^mailto:/i.test(href) || href.startsWith('/');
         const safeUrl = isSafe ? href : '#';
-        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">${label}</a>`;
+        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-primary-700 underline hover:text-primary-800 [overflow-wrap:anywhere]">${label}</a>`;
       }
     );
     // Horizontal rule
@@ -206,7 +221,7 @@ export function DoubtSolving() {
       return `
         <div class="relative group my-2">
           <button
-            class="absolute top-2 right-2 z-10 bg-white/80 hover:bg-gray-200 cursor-pointer border border-gray-200 rounded px-2 py-1 text-xs text-gray-700 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="absolute top-2 right-2 z-10 bg-white/90 hover:bg-gray-200 cursor-pointer border border-gray-200 rounded px-2 py-1 text-xs text-gray-700 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
             data-copy-code-id="${codeId}"
             type="button"
             title="Copy to clipboard"
@@ -254,9 +269,9 @@ export function DoubtSolving() {
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-[calc(100dvh-8rem)] flex items-center justify-center p-4">
         <div className="text-center">
-          <MessageSquare className="h-12 w-12 mx-auto text-blue-600 mb-4 animate-pulse" />
+          <MessageSquare className="h-12 w-12 mx-auto text-primary-600 mb-4 animate-pulse" aria-hidden="true" />
           <p className="text-base text-gray-600">
             Loading your doubt solving assistant...
           </p>
@@ -268,9 +283,9 @@ export function DoubtSolving() {
   // Show login prompt if user is not authenticated
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <div className="text-center bg-white rounded-lg shadow-md max-w-md mx-auto w-full p-6">
-          <LogIn className="h-12 w-12 mx-auto text-blue-600 mb-4" />
+      <div className="min-h-[calc(100dvh-8rem)] flex items-center justify-center p-4">
+        <div className="text-center bg-white rounded-xl border border-gray-200 shadow-md max-w-md mx-auto w-full p-6">
+          <LogIn className="h-12 w-12 mx-auto text-primary-600 mb-4" aria-hidden="true" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
             Login Required
           </h2>
@@ -286,7 +301,7 @@ export function DoubtSolving() {
           </div>
           <Button
             onClick={() => (window.location.href = "/auth/login")}
-            className="w-full h-12 text-base shadow-md hover:shadow-lg"
+            className="w-full h-11 text-base shadow-md hover:shadow-lg"
           >
             Go to Login
           </Button>
@@ -296,12 +311,14 @@ export function DoubtSolving() {
   }
 
   return (
-    <div className="flex flex-col bg-gray-50 h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.5rem)] rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
+    <div className="flex flex-col bg-gray-50 h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-7rem)] rounded-xl border border-gray-200/80 shadow-sm overflow-hidden max-w-6xl mx-auto">
       {/* Header */}
       <div className="flex-shrink-0 bg-white border-b z-10 p-3 sm:p-5 shadow-sm">
         <div className="flex items-center justify-between gap-2 sm:gap-4 w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-            <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600 flex-shrink-0" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-600 flex-shrink-0">
+              <MessageSquare className="h-5 w-5" aria-hidden="true" />
+            </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-lg sm:text-2xl lg:text-3xl font-bold text-gray-900 truncate">
                 AI Doubt Solving
@@ -314,26 +331,30 @@ export function DoubtSolving() {
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <Button
+              type="button"
               variant="outline"
               size="sm"
+              aria-label="New chat session"
               onClick={createNewSession}
-              className="flex items-center gap-2 px-3 h-8 shadow-sm hover:shadow-md"
+              className="flex items-center gap-2 px-3 h-9 shadow-sm hover:shadow-md"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">New</span>
             </Button>
             <Button
+              type="button"
               variant="outline"
               size="sm"
+              aria-label={`Chat history (${chatSessions.length})`}
               onClick={() => setIsHistoryOpen(true)}
-              className="flex items-center gap-2 px-3 h-8 shadow-sm hover:shadow-md"
+              className="flex items-center gap-2 px-3 h-9 shadow-sm hover:shadow-md"
             >
-              <History className="h-4 w-4" />
+              <History className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">History</span>
               {chatSessions.length > 0 && (
                 <Badge
                   variant="secondary"
-                  className="ml-1 text-xs h-4 w-4 p-0 flex items-center justify-center"
+                  className="ml-0.5 text-[10px] min-w-[1.25rem] h-5 px-1.5 flex items-center justify-center"
                 >
                   {chatSessions.length > 99 ? "99+" : chatSessions.length}
                 </Badge>
@@ -399,13 +420,13 @@ export function DoubtSolving() {
               const isUserMessage = message.role === "user";
 
               // Message bubble styles based on sender
-              const messageBubbleClasses = `max-w-[90%] sm:max-w-[85%] min-w-0 overflow-hidden p-3 sm:p-4 rounded-xl shadow-sm ${isUserMessage ? "bg-blue-600 text-white" : "bg-white border"
+              const messageBubbleClasses = `max-w-[calc(100%-2.75rem)] sm:max-w-[85%] min-w-0 overflow-hidden p-3 sm:p-4 rounded-xl shadow-sm ${isUserMessage ? "bg-primary-600 text-white" : "bg-white border border-gray-200"
                 }`;
 
               // Content styles based on sender
-              const contentClasses = `prose prose-sm max-w-none text-sm leading-relaxed ${isUserMessage
+              const contentClasses = `prose prose-sm max-w-none text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${isUserMessage
                   ? "!text-white"
-                  : "prose-headings:text-gray-800 prose-p:text-gray-700 prose-li:text-gray-700 prose-code:text-blue-600"
+                  : "prose-headings:text-gray-800 prose-p:text-gray-700 prose-li:text-gray-700 prose-code:text-primary-700"
                 }`;
 
               return (
@@ -548,24 +569,30 @@ export function DoubtSolving() {
       {/* Chat History Modal */}
       {isHistoryOpen && (
         <div
-          className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-[200] p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsHistoryOpen(false);
           }}
         >
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-history-title"
+            className="bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b bg-gray-50 flex-shrink-0">
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h2 id="chat-history-title" className="text-lg font-semibold text-gray-900">
                 Chat History
-              </h3>
+              </h2>
               <Button
+                type="button"
                 variant="ghost"
-                size="sm"
+                size="icon"
                 aria-label="Close chat history"
                 onClick={() => setIsHistoryOpen(false)}
-                className="h-8 w-8 p-0"
+                className="h-9 w-9 p-0"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
             <div className="flex-1 overflow-y-auto">
@@ -578,13 +605,21 @@ export function DoubtSolving() {
                 chatSessions.map((session) => (
                   <div
                     key={session.id}
-                    className={`p-4 border-b hover:bg-gray-50 cursor-pointer flex items-center justify-between transition-colors ${session.id === currentSessionId
-                        ? "bg-blue-50 border-blue-200"
+                    role="button"
+                    tabIndex={0}
+                    className={`p-4 border-b hover:bg-gray-50 cursor-pointer flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${session.id === currentSessionId
+                        ? "bg-primary-50/70 border-primary-200"
                         : ""
                       }`}
                     onClick={() => switchToSession(session.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        switchToSession(session.id);
+                      }
+                    }}
                   >
-                    <div className="flex-1 min-w-0 pr-3">
+                    <div className="flex-1 min-w-0 pr-2">
                       <h4 className="font-medium text-base truncate text-gray-900">
                         {session.name}
                       </h4>
@@ -596,15 +631,17 @@ export function DoubtSolving() {
                       </p>
                     </div>
                     <Button
+                      type="button"
                       variant="ghost"
-                      size="sm"
+                      size="icon"
+                      aria-label={`Delete ${session.name}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteSession(session.id);
+                        setSessionToDelete(session);
                       }}
-                      className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0 flex-shrink-0"
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50 h-9 w-9 p-0 flex-shrink-0"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </div>
                 ))
@@ -613,6 +650,23 @@ export function DoubtSolving() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(sessionToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setSessionToDelete(null);
+        }}
+        title="Delete Chat Session"
+        description={`Are you sure you want to delete "${sessionToDelete?.name || "this session"}"? This action cannot be undone.`}
+        confirmLabel="Delete Session"
+        onConfirm={async () => {
+          const targetId = sessionToDelete?.id;
+          setSessionToDelete(null);
+          if (targetId) {
+            await deleteSession(targetId);
+          }
+        }}
+      />
     </div>
   );
 }

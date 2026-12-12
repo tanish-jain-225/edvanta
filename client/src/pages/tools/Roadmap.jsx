@@ -9,6 +9,8 @@ import {
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Badge } from "../../components/ui/badge";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 
 import {
   MapPin,
@@ -349,18 +351,12 @@ export function Roadmap() {
   };
 
   // Function to delete a roadmap
+  const [roadmapToDelete, setRoadmapToDelete] = useState(null);
+
   const deleteRoadmap = async (roadmapId) => {
     if (!user?.email || !roadmapId) {
       console.error("User not authenticated or missing roadmap ID");
       return;
-    }
-
-    if (
-      !confirm(
-        "Are you sure you want to delete this roadmap? This action cannot be undone."
-      )
-    ) {
-      return; // User cancelled the deletion
     }
 
     if (!navigator.onLine) {
@@ -380,6 +376,7 @@ export function Roadmap() {
         setSelectedRoadmap(null);
         setShowRoadmapModal(false);
       }
+      toast.success("Roadmap deleted locally.");
       return;
     }
 
@@ -399,6 +396,7 @@ export function Roadmap() {
 
       // Refetch all roadmaps from the database to ensure UI is in sync with backend
       await fetchUserRoadmaps();
+      toast.success("Roadmap deleted.");
     } catch (error) {
       console.error("Error deleting roadmap:", error);
       toast.error("Failed to delete roadmap. Please try again later.");
@@ -529,17 +527,32 @@ export function Roadmap() {
     }
   };
 
+  // Close Roadmap Details Modal on Escape key & lock background scroll
+  useEffect(() => {
+    if (!showRoadmapModal || !selectedRoadmap) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setShowRoadmapModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showRoadmapModal, selectedRoadmap]);
+
   return (
-    <div className="space-y-4 sm:space-y-6 p-3 sm:p-4 lg:p-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-          Career Roadmap
-        </h1>
-        <p className="text-sm sm:text-base text-gray-600 mb-4">
-          Personalized learning paths and career guidance to achieve your goals
-        </p>
-      </div>
+    <div className="space-y-5 sm:space-y-6 max-w-6xl mx-auto">
+      <PageHeader
+        icon={MapPin}
+        title="Career Roadmap"
+        description="Personalized learning paths and career guidance to achieve your goals"
+      />
 
       {/* Custom Roadmap Generator - Moved to Top */}
       <Card>
@@ -633,14 +646,14 @@ export function Roadmap() {
               </div>
 
               {error && (
-                <div className="bg-red-50 text-red-600 p-3 rounded-md flex items-center gap-2">
-                  <AlertCircle className="h-5 w-5" />
-                  <p className="text-sm">{error}</p>
+                <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg flex items-center gap-2">
+                  <AlertCircle className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+                  <p className="text-sm text-red-700">{error}</p>
                 </div>
               )}
 
               <Button
-                className="w-full"
+                className="w-full whitespace-normal h-auto min-h-11 py-2.5"
                 onClick={generateCustomRoadmap}
                 disabled={
                   isGenerating ||
@@ -710,7 +723,7 @@ export function Roadmap() {
             </p>
           </div>
         ) : savedRoadmaps.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
             {/* While comparing strings - No extra spaces after string ends */}
             {savedRoadmaps
               .filter(
@@ -740,9 +753,10 @@ export function Roadmap() {
               .map((roadmap) => (
                 <Card
                   key={roadmap.id}
-                  className="hover:shadow-md transition-all duration-200 flex flex-col h-full"
+                  interactive
+                  className="hover:shadow-md flex flex-col h-full"
                 >
-                  <CardHeader className="pb-3 px-4 pt-4">
+                  <CardHeader className="pb-3 p-4 sm:p-5">
                     <CardTitle className="text-base sm:text-lg line-clamp-1">
                       {roadmap.title}
                     </CardTitle>
@@ -770,12 +784,12 @@ export function Roadmap() {
                       <p className="text-xs text-gray-600 line-clamp-2 mb-2">
                         {roadmap.description}
                       </p>
-                      <div className="flex flex-wrap gap-1 mt-2">
+                      <div className="flex flex-wrap gap-1.5 mt-2">
                         {roadmap.skills.map((skill, index) => (
                           <Badge
                             key={index}
                             variant="outline"
-                            className="text-xs"
+                            className="text-xs max-w-full truncate"
                           >
                             {skill}
                           </Badge>
@@ -795,15 +809,15 @@ export function Roadmap() {
                         onClick={() => viewRoadmapDetails(roadmap)}
                       >
                         View Roadmap
-                        <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 ml-2" />
+                        <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 ml-2" aria-hidden="true" />
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full text-xs sm:text-sm text-red-600 hover:bg-red-50 border-red-200 h-9"
+                        className="w-full text-xs sm:text-sm text-red-600 hover:bg-red-50 hover:text-red-700 border-red-200 h-9"
                         onClick={(e) => {
                           e.stopPropagation();
-                          deleteRoadmap(roadmap.id);
+                          setRoadmapToDelete(roadmap);
                         }}
                         disabled={deletingRoadmapId !== null}
                       >
@@ -850,38 +864,45 @@ export function Roadmap() {
       {/* Roadmap Details Modal */}
       {showRoadmapModal && selectedRoadmap && (
         <div
-          className="fixed inset-0 backdrop-blur-sm bg-black/40 flex items-center justify-center z-[100] p-2 sm:p-4 transition-all duration-300 overflow-hidden"
+          className="fixed inset-0 backdrop-blur-xs bg-black/40 flex items-center justify-center z-[200] p-2 sm:p-4 transition-all duration-300 overflow-hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowRoadmapModal(false);
           }}
         >
-          <div className="bg-white/95 backdrop-filter rounded-xl shadow-2xl w-full max-w-[95vw] sm:max-w-4xl max-h-[90dvh] overflow-hidden border border-gray-100 flex flex-col">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="roadmap-modal-title"
+            className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-[95vw] sm:max-w-4xl max-h-[90dvh] overflow-hidden border border-gray-200 flex flex-col"
+          >
             {/* Modal Header */}
-            <div className="sticky top-0 bg-white/80 backdrop-blur-sm z-10 border-b p-3 sm:p-4 rounded-t-xl">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2 sm:gap-3 max-w-[80%]">
-                  <div className="bg-blue-500/10 p-1.5 sm:p-2 rounded-lg hidden xs:block">
-                    <MapPin className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
+            <div className="bg-white z-10 border-b p-3 sm:p-4 flex-shrink-0">
+              <div className="flex justify-between items-center gap-3">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <div className="bg-primary-50 border border-primary-100 p-2 rounded-lg hidden xs:flex flex-shrink-0">
+                    <MapPin className="h-4 w-4 sm:h-5 sm:w-5 text-primary-600" aria-hidden="true" />
                   </div>
-                  <div>
-                    <h2 className="text-base xs:text-lg sm:text-xl font-bold text-gray-900 line-clamp-1">
+                  <div className="min-w-0 flex-1">
+                    <h2 id="roadmap-modal-title" className="text-base xs:text-lg sm:text-xl font-bold text-gray-900 truncate">
                       {selectedRoadmap.title}
                     </h2>
-                    <p className="text-xs xs:text-sm text-gray-500">
+                    <p className="text-xs xs:text-sm text-gray-500 truncate">
                       Created on {selectedRoadmap.dateCreated}
                     </p>
                   </div>
                 </div>
                 <button
-                  className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  type="button"
+                  aria-label="Close roadmap details"
+                  className="w-9 h-9 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   onClick={() => setShowRoadmapModal(false)}
                 >
-                  <X className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
+                  <X className="h-5 w-5 text-gray-500" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="p-3 sm:p-4 my-1 sm:my-2 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
+            <div className="p-3 sm:p-5 space-y-4 sm:space-y-6 overflow-y-auto flex-1 min-h-0">
               {/* Roadmap Overview */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-2 sm:p-3 md:p-5 rounded-xl shadow-sm border border-blue-100">
                 <h3 className="font-semibold text-sm xs:text-base sm:text-lg text-gray-800 mb-2 sm:mb-3 flex items-center gap-2">
@@ -986,26 +1007,32 @@ export function Roadmap() {
                         <div className="flex-1 min-w-0">
                           <Card className="bg-white/90 backdrop-blur-sm border border-gray-100 shadow-sm hover:shadow-md transition-shadow relative z-[1] overflow-hidden">
                             <CardHeader className="pb-1 xs:pb-2 sm:pb-3 px-2 xs:px-3 sm:px-6 pt-2 xs:pt-3 sm:pt-4">
-                              <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-1 sm:gap-2">
-                                <CardTitle 
-                                  className={`text-xs xs:text-sm sm:text-base md:text-lg text-gray-800 flex items-center gap-2 select-none ${index > 0 ? "cursor-pointer hover:text-primary" : ""}`}
-                                  onClick={() => index > 0 && toggleMilestone(selectedRoadmap.id, node.id)}
-                                >
-                                  {index > 0 && (
+                              <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-1.5 sm:gap-2">
+                                {index > 0 ? (
+                                  <button
+                                    type="button"
+                                    aria-pressed={Boolean(node.completed)}
+                                    onClick={() => toggleMilestone(selectedRoadmap.id, node.id)}
+                                    className="text-left text-xs xs:text-sm sm:text-base md:text-lg font-semibold text-gray-800 hover:text-primary-700 flex items-center gap-2.5 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                  >
                                     <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all flex-shrink-0 ${
-                                      node.completed 
-                                        ? "bg-green-500 border-green-600 text-white" 
+                                      node.completed
+                                        ? "bg-green-600 border-green-600 text-white"
                                         : "border-gray-300 bg-white"
                                     }`}>
                                       {node.completed ? (
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                       ) : null}
                                     </div>
-                                  )}
-                                  <span className={node.completed ? "line-through text-gray-400" : ""}>
-                                    {node.title}
-                                  </span>
-                                </CardTitle>
+                                    <span className={`break-words ${node.completed ? "line-through text-gray-400" : ""}`}>
+                                      {node.title}
+                                    </span>
+                                  </button>
+                                ) : (
+                                  <CardTitle className="text-xs xs:text-sm sm:text-base md:text-lg text-gray-800 flex items-center gap-2">
+                                    <span className="break-words">{node.title}</span>
+                                  </CardTitle>
+                                )}
                                 {node.recommended_weeks && (
                                   <Badge
                                     variant="outline"
@@ -1036,7 +1063,7 @@ export function Roadmap() {
                                         key={i}
                                         className="list-disc marker:text-blue-400 break-words"
                                       >
-                                        <span className="text-gray-700 break-words">
+                                        <span className="text-gray-700 break-words [overflow-wrap:anywhere]">
                                           {typeof resource === "string"
                                             ? resource
                                             : resource.name ||
@@ -1065,7 +1092,7 @@ export function Roadmap() {
                       <Route className="h-3 w-3 xs:h-4 xs:w-4 sm:h-5 sm:w-5 text-indigo-600 flex-shrink-0" />
                       <span className="truncate">Skill Dependencies</span>
                     </h3>
-                    <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                       {selectedRoadmap.data.edges.map((edge, index) => {
                         const fromNode = selectedRoadmap.data.nodes.find(
                           (n) => n.id === edge.from
@@ -1102,21 +1129,22 @@ export function Roadmap() {
             </div>
 
             {/* Action Buttons */}
-            <div className="sticky bottom-0 bg-white/95 backdrop-blur-sm z-10 border-t shadow-md p-3 xs:p-4 rounded-b-xl w-full">
-              <div className="flex gap-3 flex-col sm:flex-row">
+            <div className="bg-white border-t p-3 sm:p-4 flex-shrink-0 w-full">
+              <div className="flex gap-2.5 sm:gap-3 flex-col sm:flex-row">
                 <Button
-                  className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs xs:text-sm py-2 px-3 xs:px-4"
+                  variant="gradient"
+                  className="flex-1 text-xs sm:text-sm min-h-[42px] sm:min-h-0"
                   onClick={downloadRoadmap}
                 >
-                  <FileText className="h-3 w-3 xs:h-3.5 xs:w-3.5 sm:h-4 sm:w-4 mr-1.5 xs:mr-2" />
+                  <FileText className="h-4 w-4 mr-2" aria-hidden="true" />
                   Download PDF
                 </Button>
                 <Button
                   variant="outline"
-                  className="flex-1 border-gray-300 hover:bg-gray-100 text-xs xs:text-sm py-2 px-3 xs:px-4 text-gray-700"
+                  className="flex-1 text-xs sm:text-sm min-h-[42px] sm:min-h-0"
                   onClick={() => setShowRoadmapModal(false)}
                 >
-                  <X className="h-3 w-3 xs:h-3.5 xs:w-3.5 sm:h-4 sm:w-4 mr-1.5 xs:mr-2" />
+                  <X className="h-4 w-4 mr-2" aria-hidden="true" />
                   Close
                 </Button>
               </div>
@@ -1124,6 +1152,23 @@ export function Roadmap() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(roadmapToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setRoadmapToDelete(null);
+        }}
+        title="Delete Roadmap"
+        description={`Are you sure you want to delete "${roadmapToDelete?.title || "this roadmap"}"? This action cannot be undone.`}
+        confirmLabel="Delete Roadmap"
+        onConfirm={async () => {
+          const targetId = roadmapToDelete?.id;
+          setRoadmapToDelete(null);
+          if (targetId) {
+            await deleteRoadmap(targetId);
+          }
+        }}
+      />
     </div>
   );
 }

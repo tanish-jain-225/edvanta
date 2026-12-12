@@ -348,55 +348,58 @@ export function Dashboard() {
       );
     }
 
-    return dashboardStats.map((stat, index) => (
-      <Card key={index} className="hover:shadow-lg transition-shadow">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-6 pt-6">
-          <CardTitle className="text-sm font-medium text-gray-600">
-            {stat.label}
-          </CardTitle>
-          <stat.icon className={`h-4 w-4 ${stat.color}`} />
-        </CardHeader>
-        <CardContent className="px-6 pb-6">
-          <div className="text-2xl font-bold text-gray-900">
-            {stat.value}
-          </div>
-          <p className="text-xs text-green-600 flex items-center mt-1">
-            <TrendingUp className="h-3 w-3 mr-1" />
-            <span>{stat.change}</span>
-          </p>
-        </CardContent>
-      </Card>
-    ));
+    return dashboardStats.map((stat, index) => {
+      const hasProgress = Boolean(stat.value && stat.value !== "0 min");
+      return (
+        <Card key={index} className="hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4 sm:p-5">
+            <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 min-w-0 truncate">
+              {stat.label}
+            </CardTitle>
+            <stat.icon className={`h-4 w-4 flex-shrink-0 ${stat.color}`} aria-hidden="true" />
+          </CardHeader>
+          <CardContent className="p-4 sm:p-5 pt-0 sm:pt-0">
+            <div className="text-xl sm:text-2xl font-bold text-gray-900">
+              {stat.value}
+            </div>
+            <p className={`text-xs flex items-center mt-1 ${hasProgress ? "text-green-700" : "text-gray-500"}`}>
+              <TrendingUp className="h-3 w-3 mr-1 flex-shrink-0" aria-hidden="true" />
+              <span className="truncate">{stat.change}</span>
+            </p>
+          </CardContent>
+        </Card>
+      );
+    });
   };
 
   const renderQuickActions = () => (
     <Card>
-      <CardHeader className="px-6">
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <Activity className="h-5 w-5 text-indigo-600" />
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+          <Activity className="h-5 w-5 text-primary-600 flex-shrink-0" aria-hidden="true" />
           Learning Tools
         </CardTitle>
         <CardDescription>
           Start learning with our AI-powered tools
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-6">
+      <CardContent>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {CORE_TOOLS.map((tool) => (
             <Link
               key={tool.title}
               to={tool.href}
-              className="group p-4 rounded-lg border hover:shadow-lg transition-all bg-white hover:bg-gray-50"
+              className="group p-4 rounded-xl border border-gray-200 hover:border-primary/40 hover:shadow-md transition-all bg-white hover:bg-gray-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <div
-                className={`w-10 h-10 rounded-lg ${tool.color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}
+                className={`w-10 h-10 rounded-lg ${tool.color} flex items-center justify-center mb-3 group-hover:scale-105 transition-transform`}
               >
-                <tool.icon className="h-6 w-6" />
+                <tool.icon className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-1">
                 {tool.title}
               </h3>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 leading-relaxed">
                 {tool.description}
               </p>
             </Link>
@@ -407,43 +410,43 @@ export function Dashboard() {
   );
 
   const renderGetStarted = () => (
-    <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-      <CardHeader className="px-6">
-        <CardTitle className="flex items-center gap-2 text-xl text-blue-900">
-          <BookOpen className="h-5 w-5" />
+    <Card className="bg-gradient-to-r from-primary-50/80 to-teal-50/70 border-primary-200">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-primary-800">
+          <BookOpen className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
           Get Started
         </CardTitle>
-        <CardDescription className="text-blue-700">
+        <CardDescription className="text-primary-700">
           New to Edvanta? Start with these recommended tools
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-4 sm:px-6">
+      <CardContent>
         <div className="space-y-3">
-          <Link to="/tools/doubt-solving" className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200 hover:border-blue-400 hover:shadow-sm transition-all">
-            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-sm font-bold text-blue-600">1</span>
+          <Link to="/tools/doubt-solving" className="flex items-start gap-3 p-3.5 bg-white rounded-xl border border-primary-100 hover:border-primary/40 hover:shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <div className="w-8 h-8 bg-primary-50 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span className="text-sm font-bold text-primary-700">1</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <h4 className="font-medium text-gray-900">Try the Doubt Solver</h4>
               <p className="text-sm text-gray-600">Ask any question and get instant AI-powered answers</p>
             </div>
           </Link>
 
-          <Link to="/tools/roadmap" className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200 hover:border-purple-400 hover:shadow-sm transition-all">
+          <Link to="/tools/roadmap" className="flex items-start gap-3 p-3.5 bg-white rounded-xl border border-primary-100 hover:border-primary/40 hover:shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-sm font-bold text-purple-600">2</span>
+              <span className="text-sm font-bold text-purple-700">2</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <h4 className="font-medium text-gray-900">Create a Learning Roadmap</h4>
               <p className="text-sm text-gray-600">Get a personalized path for any subject you want to learn</p>
             </div>
           </Link>
 
-          <Link to="/tools/quizzes" className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200 hover:border-green-400 hover:shadow-sm transition-all">
+          <Link to="/tools/quizzes" className="flex items-start gap-3 p-3.5 bg-white rounded-xl border border-primary-100 hover:border-primary/40 hover:shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-sm font-bold text-green-600">3</span>
+              <span className="text-sm font-bold text-green-700">3</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <h4 className="font-medium text-gray-900">Take a Quiz</h4>
               <p className="text-sm text-gray-600">Test your knowledge with AI-generated quizzes</p>
             </div>
@@ -516,22 +519,22 @@ export function Dashboard() {
             ) : (
               <div className="space-y-3">
                 {quizHistory.map((quiz, index) => (
-                  <div key={quiz.id || index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex-1">
+                  <div key={quiz.id || index} className="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg">
+                    <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-gray-900 text-sm truncate">
                         {quiz.topic || quiz.quizTitle || "Untitled Quiz"}
                       </h4>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-gray-600 truncate">
                         {quiz.difficulty || "Mixed"} • {quiz.totalQuestions || 0} questions
                         {quiz.timeTaken && quiz.timeTaken !== "Not tracked" && (
                           <span> • {quiz.timeTaken}</span>
                         )}
                       </p>
                     </div>
-                    <div className="text-right ml-3">
-                      <div className={`text-lg font-bold ${(quiz.percentage || 0) >= 80 ? 'text-green-600' :
-                          (quiz.percentage || 0) >= 60 ? 'text-yellow-600' :
-                            'text-red-500'
+                    <div className="text-right flex-shrink-0">
+                      <div className={`text-lg font-bold ${(quiz.percentage || 0) >= 80 ? 'text-green-700' :
+                          (quiz.percentage || 0) >= 60 ? 'text-amber-700' :
+                            'text-red-600'
                         }`}>
                         {quiz.percentage || 0}%
                       </div>
@@ -590,11 +593,11 @@ export function Dashboard() {
               <div className="space-y-3">
                 {userRoadmaps.map((roadmap, index) => (
                   <div key={roadmap._id || index} className="p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-start justify-between mb-2">
-                      <h4 className="font-medium text-gray-900 text-sm flex-1 pr-2">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <h4 className="font-medium text-gray-900 text-sm flex-1 min-w-0 break-words">
                         {roadmap.title || roadmap.topic || "Learning Roadmap"}
                       </h4>
-                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                      <span className="text-xs text-gray-500 whitespace-nowrap flex-shrink-0">
                         {roadmap.created_at ?
                           new Date(roadmap.created_at).toLocaleDateString('en-US', {
                             month: 'short',
@@ -604,9 +607,9 @@ export function Dashboard() {
                         }
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Target className="h-4 w-4 text-orange-500" />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Target className="h-4 w-4 text-orange-600 flex-shrink-0" aria-hidden="true" />
                         <span className="text-xs text-gray-600">
                           {(roadmap.data?.nodes?.length || 0)} skills
                         </span>
@@ -651,28 +654,28 @@ export function Dashboard() {
   // ========================================================================
 
   return (
-    <div className="space-y-5 sm:space-y-6 p-1 sm:p-2 lg:p-4 max-w-7xl mx-auto">
+    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto">
       {/* Welcome Header */}
-      <div className="bg-gradient-to-r from-[#289da8] to-[#36898f] rounded-xl p-5 sm:p-6 text-white shadow-soft">
+      <div className="bg-gradient-to-r from-primary-600 to-primary-500 rounded-xl p-5 sm:p-6 text-white shadow-soft">
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1.5 text-white truncate">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1.5 text-white break-words">
               Welcome back, {userProfile?.name || user?.displayName || "Learner"}!
             </h1>
-            <p className="text-sm sm:text-base text-white/90">
+            <p className="text-sm sm:text-base text-white/95">
               Ready to continue your learning journey? Let&apos;s make today productive!
             </p>
           </div>
           <div className="hidden sm:block flex-shrink-0">
             <div className="w-16 h-16 lg:w-20 lg:h-20 bg-white/15 rounded-full flex items-center justify-center">
-              <BookOpen className="w-8 h-8 lg:w-10 lg:h-10" />
+              <BookOpen className="w-8 h-8 lg:w-10 lg:h-10" aria-hidden="true" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4">
         {renderStatsCards()}
       </div>
 
@@ -680,10 +683,10 @@ export function Dashboard() {
       {renderQuickActions()}
 
       {/* Recent Activity - Only show if user has some activity */}
-      {user && (userStats.quizzesTaken > 0 || userStats.roadmapsActive > 0) && (
+      {user && (userStats.quizzesTaken > 0 || userStats.roadmapsActive > 0 || userStats.roadmapsCreated > 0) && (
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <Activity className="h-5 w-5 text-gray-600" />
+            <Activity className="h-5 w-5 text-primary-600" aria-hidden="true" />
             <h2 className="text-lg font-semibold text-gray-900">Recent Activity</h2>
           </div>
           {renderRecentActivity()}
@@ -691,7 +694,7 @@ export function Dashboard() {
       )}
 
       {/* Get Started Guide */}
-      {(!user || (userStats.quizzesTaken === 0 && userStats.roadmapsActive === 0)) && renderGetStarted()}
+      {(!user || (userStats.quizzesTaken === 0 && userStats.roadmapsActive === 0 && userStats.roadmapsCreated === 0)) && renderGetStarted()}
     </div>
   );
 }

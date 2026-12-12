@@ -33,17 +33,18 @@ function lazyWithRetry(componentImport) {
         return {
           default: function OfflineChunkFallback() {
             return (
-              <div className="p-8 max-w-xl mx-auto text-center bg-white rounded-xl shadow-md my-8 border border-gray-100">
-                <div className="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+              <div className="p-6 sm:p-8 max-w-xl mx-4 sm:mx-auto text-center bg-white rounded-xl shadow-md my-8 border border-gray-100">
+                <div className="w-12 h-12 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center mx-auto mb-4 font-bold text-xl" aria-hidden="true">
                   !
                 </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">Page Unavailable Offline</h3>
+                <h2 className="text-xl font-bold text-gray-800 mb-2">Page Unavailable Offline</h2>
                 <p className="text-gray-600 mb-6 text-sm">
                   This page was not cached before going offline. Reconnect to the internet to load this feature.
                 </p>
                 <button
+                  type="button"
                   onClick={() => window.location.reload()}
-                  className="px-5 py-2.5 bg-primary text-white rounded-lg text-sm font-medium hover:opacity-90 transition shadow-sm"
+                  className="px-5 py-2.5 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Retry Connection
                 </button>
@@ -94,17 +95,18 @@ class RouteErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 max-w-xl mx-auto text-center bg-white rounded-xl shadow-md my-8 border border-gray-100">
-          <h3 className="text-xl font-bold text-gray-800 mb-2">Something went wrong</h3>
+        <div className="p-6 sm:p-8 max-w-xl mx-4 sm:mx-auto text-center bg-white rounded-xl shadow-md my-8 border border-gray-100">
+          <h2 className="text-xl font-bold text-gray-800 mb-2">Something went wrong</h2>
           <p className="text-gray-600 mb-4 text-sm">
             An unexpected error occurred while rendering this page.
           </p>
           <button
+            type="button"
             onClick={() => {
               this.setState({ hasError: false });
               window.location.reload();
             }}
-            className="px-4 py-2 bg-primary text-white rounded-lg text-sm"
+            className="px-5 py-2.5 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Reload Page
           </button>
@@ -134,14 +136,17 @@ logoImg.src = LOGO_SRC;
 
 // Loading Spinner Component
 function LoadingFallback() {
+  const [logoLoaded, setLogoLoaded] = useState(logoImg.complete);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100">
       <div className="text-center">
         <img
           src={LOGO_SRC}
           alt="Loading..."
-          className="mx-auto animate-pulse w-20 h-20"
-          style={{ opacity: logoImg.complete ? 1 : 0, transition: 'opacity 0.1s' }}
+          onLoad={() => setLogoLoaded(true)}
+          className="mx-auto animate-pulse w-20 h-20 transition-opacity duration-150"
+          style={{ opacity: logoLoaded ? 1 : 0 }}
           draggable={false}
         />
       </div>
@@ -168,7 +173,11 @@ function DashboardLayout({ children }) {
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-gray-50">
       <Sidebar />
-      <main className="md:ml-64 p-3 sm:p-5 lg:p-6 min-h-[calc(100dvh-4rem)] overflow-x-hidden">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="md:ml-64 p-3 sm:p-5 lg:p-6 min-h-[calc(100dvh-4rem)] overflow-x-clip focus:outline-none"
+      >
         <PageTransition>{children}</PageTransition>
       </main>
     </div>
@@ -201,9 +210,15 @@ function AppRoutes() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-dvh flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:px-4 focus:py-2 focus:bg-primary-600 focus:text-white focus:rounded-lg focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <Navbar />
-      <div className="flex-1 pt-16">
+      <div className="flex-1 pt-16" id="page-wrapper">
         <RouteErrorBoundary>
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
@@ -308,7 +323,7 @@ function App() {
     <Router>
       <ScrollToTop />
       <OfflineIndicator />
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position="top-right" offset={72} richColors closeButton />
       <AppRoutes />
       <ScreenFatigueReminder />
     </Router>

@@ -72,20 +72,20 @@ export default function OfflineIndicator() {
 
   return (
     <div
-      className={`fixed bottom-6 right-6 z-[9999] transition-all duration-300 ${
-        isOnline ? 'bg-green-500' : 'bg-orange-500'
-      } text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2`}
+      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 safe-area-bottom z-[220] transition-all duration-300 ${
+        isOnline ? 'bg-green-700' : 'bg-orange-700'
+      } text-white px-4 py-2.5 sm:py-3 rounded-lg shadow-lg flex items-center gap-2`}
       role="status"
       aria-live="polite"
     >
       {isOnline ? (
         <>
-          <Wifi className="w-5 h-5" />
+          <Wifi className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
           <span className="text-sm font-medium">Online Mode</span>
         </>
       ) : (
         <>
-          <WifiOff className="w-5 h-5" />
+          <WifiOff className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
           <span className="text-sm font-medium">Offline Mode</span>
         </>
       )}

@@ -91,16 +91,19 @@ export function Login() {
               alt="Edvanta Logo"
               className="h-8 w-8 sm:h-10 sm:w-10 mr-2"
             />
-            <span className="text-xl sm:text-2xl font-bold text-primary">Edvanta</span>
+            <span className="text-xl sm:text-2xl font-bold text-primary-600">Edvanta</span>
           </div>
-          <CardTitle className="text-xl sm:text-2xl">Welcome Back</CardTitle>
+          <CardTitle as="h1" className="text-xl sm:text-2xl">Welcome Back</CardTitle>
           <CardDescription className="text-sm sm:text-base">
             Sign in to continue your learning journey
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3 sm:space-y-4 px-4 sm:px-6">
+        <CardContent className="space-y-4 px-4 sm:px-6">
           {error && (
-            <div className="bg-primary-50 border border-primary-200 rounded-md p-3 text-xs sm:text-sm text-primary-600">
+            <div
+              role="alert"
+              className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs sm:text-sm text-red-700"
+            >
               {error}
             </div>
           )}
@@ -109,12 +112,12 @@ export function Login() {
             onClick={handleGoogleLogin}
             disabled={loading}
             variant="outline"
-            className="w-full flex items-center justify-center text-sm sm:text-base py-2 sm:py-3"
+            className="w-full h-11 flex items-center justify-center text-sm sm:text-base"
           >
             <img
               src="/google-icon.png"
-              alt="Google"
-              className="h-3 w-3 sm:h-4 sm:w-4 mr-2"
+              alt=""
+              className="h-4 w-4 mr-2"
             />
             Continue with Google
           </Button>
@@ -130,11 +133,11 @@ export function Login() {
             </div>
           </div>
 
-          <form onSubmit={handleEmailLogin} className="space-y-3 sm:space-y-4">
-            <div className="space-y-1 sm:space-y-2">
-              <label htmlFor="login-email" className="text-xs sm:text-sm font-medium">Email</label>
+          <form onSubmit={handleEmailLogin} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="login-email" className="text-xs sm:text-sm font-medium text-gray-700">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
+                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" aria-hidden="true" />
                 <Input
                   id="login-email"
                   type="email"
@@ -142,16 +145,16 @@ export function Login() {
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 text-sm sm:text-base"
+                  className="pl-10 text-base sm:text-sm"
                   required
                 />
               </div>
             </div>
 
-            <div className="space-y-1 sm:space-y-2">
-              <label htmlFor="login-password" className="text-xs sm:text-sm font-medium">Password</label>
+            <div className="space-y-1.5">
+              <label htmlFor="login-password" className="text-xs sm:text-sm font-medium text-gray-700">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
+                <Lock className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" aria-hidden="true" />
                 <Input
                   id="login-password"
                   type={showPassword ? "text" : "password"}
@@ -159,31 +162,31 @@ export function Login() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-10 text-sm sm:text-base"
+                  className="pl-10 pr-11 text-base sm:text-sm"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 focus:outline-none"
+                  className="absolute inset-y-0 right-0 flex items-center justify-center w-11 text-gray-500 hover:text-gray-700 cursor-pointer rounded-r-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                 </button>
               </div>
             </div>
 
-            <Button type="submit" className="w-full text-sm sm:text-base py-2 sm:py-3" disabled={loading}>
+            <Button type="submit" className="w-full h-11 text-sm sm:text-base" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
 
           <div className="text-center">
             <p className="text-xs sm:text-sm text-gray-600">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link
                 to="/auth/signup"
-                className="font-medium text-primary hover:text-primary-700"
+                className="font-medium text-primary-600 hover:text-primary-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
               >
                 Sign up here
               </Link>

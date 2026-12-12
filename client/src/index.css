@@ -30,7 +30,7 @@
   --color-secondary-900: #78350f;
   --color-secondary-950: #451a03;
   --color-secondary: #ffc857;
-  --color-secondary-foreground: white;
+  --color-secondary-foreground: #451a03;
 
   /* Custom breakpoints & shadows for Tailwind v4 */
   --breakpoint-xs: 30rem;
@@ -74,11 +74,10 @@
   html {
     /* Enable smooth scrolling */
     scroll-behavior: smooth;
-    /* Prevent horizontal overflow */
-    overflow-x: hidden;
-    /* Ensure scroll position resets */
-    scroll-padding-top: 80px;
+    /* Prevent horizontal overflow without disabling position: sticky */
+    overflow-x: clip;
     /* Account for fixed navbar */
+    scroll-padding-top: 80px;
   }
 
   body {
@@ -86,8 +85,8 @@
     background-color: #f9fafb;
     color: #1e293b;
     line-height: 1.6;
-    /* Prevent horizontal overflow */
-    overflow-x: hidden;
+    /* Prevent horizontal overflow without breaking sticky children */
+    overflow-x: clip;
     /* Optimize for mobile */
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -137,11 +136,13 @@
     @apply text-xs sm:text-sm lg:text-base xl:text-lg;
   }
 
-  /* Fix viewport issues on mobile */
-  @media screen and (max-width: 768px) {
-    body {
+  /* Prevent auto-zoom on iOS Safari for form inputs */
+  @media screen and (max-width: 767px) {
+    body,
+    input,
+    textarea,
+    select {
       font-size: 16px;
-      /* Prevent zoom on iOS */
     }
   }
 }
@@ -245,7 +246,7 @@
   }
 
   .btn-secondary {
-    @apply bg-secondary text-white font-medium px-6 py-3 rounded-lg transition-all duration-300 hover:bg-secondary-600 hover:shadow-lg transform hover:-translate-y-0.5;
+    @apply bg-secondary text-secondary-950 font-medium px-6 py-3 rounded-lg transition-all duration-300 hover:bg-secondary-300 hover:shadow-lg transform hover:-translate-y-0.5;
   }
 
   .input-field {
@@ -265,7 +266,7 @@
   }
 
   .sidebar-link.active {
-    @apply text-primary bg-primary/10 border-r-2 border-primary;
+    @apply text-primary-600 bg-primary/10 border-l-4 border-primary;
   }
 }
 
@@ -565,9 +566,23 @@
   opacity: 1;
 }
 
-.page-transition-exit-active {
-  opacity: 0;
-  transition: opacity 300ms;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float,
+  .logo-pulse,
+  .loader-dot,
+  .animate-indeterminate,
+  .animate-fadeIn,
+  .animate-slide-up,
+  .animate-slide-down,
+  .hover-lift:hover {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* PWA Animations */

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "./button";
 import { X, Eye, Monitor, Clock, Zap } from "lucide-react";
 
@@ -52,30 +52,52 @@ export function ScreenFatigueReminder() {
 
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [tipCycleKey, setTipCycleKey] = useState(0); // Key to reset the auto-cycle timer
+  const reminderTimerRef = useRef(null);
+  const transitionTimerRef = useRef(null);
+
+  const showReminder = useCallback(() => {
+    if (document.hidden) {
+      clearTimeout(reminderTimerRef.current);
+      reminderTimerRef.current = setTimeout(() => showReminder(), 2 * 60 * 1000);
+      return;
+    }
+
+    const randomTipIndex = Math.floor(
+      Math.random() * SCREEN_FATIGUE_TIPS.length
+    );
+    setCurrentTip(randomTipIndex);
+    setIsVisible(true);
+
+    localStorage.setItem("screenFatigueLastShown", Date.now().toString());
+  }, []);
 
   useEffect(() => {
-    // Check if user has seen a reminder recently
     const lastReminderTime = localStorage.getItem("screenFatigueLastShown");
+    const parsedTime = lastReminderTime ? parseInt(lastReminderTime, 10) : NaN;
     const now = Date.now();
     const reminderIntervalMs = REMINDER_INTERVAL_MINUTES * 60 * 1000;
 
-    if (lastReminderTime) {
-      const timeSinceLastReminder = now - parseInt(lastReminderTime);
-      // If less than the interval has passed, set a timer for remaining time
+    if (Number.isFinite(parsedTime) && parsedTime <= now) {
+      const timeSinceLastReminder = now - parsedTime;
       if (timeSinceLastReminder < reminderIntervalMs) {
         const remainingTime = reminderIntervalMs - timeSinceLastReminder;
-        setTimeout(() => showReminder(), remainingTime);
-        return;
+        reminderTimerRef.current = setTimeout(() => showReminder(), remainingTime);
+        return () => {
+          clearTimeout(reminderTimerRef.current);
+          clearTimeout(transitionTimerRef.current);
+        };
       }
     }
 
-    // Set timer for configured interval
-    const timer = setTimeout(() => {
+    reminderTimerRef.current = setTimeout(() => {
       showReminder();
     }, reminderIntervalMs);
 
-    return () => clearTimeout(timer);
-  }, []);
+    return () => {
+      clearTimeout(reminderTimerRef.current);
+      clearTimeout(transitionTimerRef.current);
+    };
+  }, [showReminder]);
 
   // Auto-cycle through tips every 10 seconds when visible
   useEffect(() => {
@@ -84,56 +106,57 @@ export function ScreenFatigueReminder() {
     const interval = setInterval(() => {
       setIsTransitioning(true);
 
-      setTimeout(() => {
+      clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = setTimeout(() => {
         setCurrentTip((prev) => (prev + 1) % SCREEN_FATIGUE_TIPS.length);
         setIsTransitioning(false);
-      }, 150); // Half of transition duration
-    }, AUTO_TIP_CHANGE_SECONDS * 1000); // Convert seconds to milliseconds
+      }, 150);
+    }, AUTO_TIP_CHANGE_SECONDS * 1000);
 
-    return () => clearInterval(interval);
-  }, [isVisible, tipCycleKey]); // Include tipCycleKey to restart timer when it changes
+    return () => {
+      clearInterval(interval);
+      clearTimeout(transitionTimerRef.current);
+    };
+  }, [isVisible, tipCycleKey]);
 
-  const showReminder = () => {
-    // Only show reminder if tab is currently active
-    if (document.hidden) {
-      // Postpone reminder by 2 minutes if tab is hidden
-      setTimeout(() => showReminder(), 2 * 60 * 1000);
-      return;
-    }
-
-    // Select a random tip
-    const randomTipIndex = Math.floor(
-      Math.random() * SCREEN_FATIGUE_TIPS.length
-    );
-    setCurrentTip(randomTipIndex);
-    setIsVisible(true);
-
-    const now = Date.now();
-    localStorage.setItem("screenFatigueLastShown", now.toString());
-  };
-
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsVisible(false);
 
-    // Set next reminder for configured interval
-    setTimeout(() => {
+    clearTimeout(reminderTimerRef.current);
+    reminderTimerRef.current = setTimeout(() => {
       showReminder();
     }, REMINDER_INTERVAL_MINUTES * 60 * 1000);
-  };
+  }, [showReminder]);
 
+  // Close on Escape key & prevent background scroll when dialog is open
+  useEffect(() => {
+    if (!isVisible) return;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        handleClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isVisible, handleClose]);
 
   const handleNextTip = () => {
     setIsTransitioning(true);
 
-    setTimeout(() => {
+    clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = setTimeout(() => {
       setCurrentTip((prev) => (prev + 1) % SCREEN_FATIGUE_TIPS.length);
       setIsTransitioning(false);
     }, 150);
-    
-    // Reset the 10-second auto-cycle timer
-    setTipCycleKey(prev => prev + 1);
+
+    setTipCycleKey((prev) => prev + 1);
   };
 
   if (!isVisible) return null;
@@ -142,44 +165,56 @@ export function ScreenFatigueReminder() {
   const IconComponent = tip.icon;
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[10001] p-4">
-      <div className="bg-white rounded-lg shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto relative z-[10002]">
+    <div
+      className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-[230] p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fatigue-modal-title"
+        className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden animate-fadeIn"
+      >
         {/* Header */}
-        <div className="bg-blue-600 p-4 text-white sticky top-0 z-[10003] rounded-t-lg">
+        <div className="bg-gradient-to-r from-primary to-primary-600 p-4 sm:p-5 text-white flex-shrink-0 relative">
           <Button
+            type="button"
             variant="ghost"
-            size="sm"
+            size="icon"
+            aria-label="Close reminder"
             onClick={handleClose}
-            className="absolute top-4 right-4 h-8 w-8 p-0 text-white hover:bg-white/20"
+            className="absolute top-3 right-3 h-10 w-10 text-white hover:bg-white/20 hover:text-white"
           >
-            <X className="h-4 w-4 text-white" />
+            <X className="h-5 w-5 text-white" aria-hidden="true" />
           </Button>
 
-          <div className="flex items-center gap-3 pr-12">
-            <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
-              <Eye className="h-4 w-4" />
+          <div className="flex items-center gap-3 pr-11">
+            <div className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+              <Eye className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div>
-              <h2 className="text-xl font-bold text-white">
+            <div className="min-w-0">
+              <h2 id="fatigue-modal-title" className="text-lg sm:text-xl font-bold text-white">
                 Screen Fatigue Reminder
               </h2>
-              <p className="text-blue-100 text-sm">Time for a healthy break!</p>
+              <p className="text-primary-50 text-xs sm:text-sm">Time for a healthy break!</p>
             </div>
           </div>
         </div>
 
         {/* Content */}
-        <div className="p-4">
-          <div className="space-y-6">
+        <div className="p-5 sm:p-6 overflow-y-auto flex-1 min-h-0">
+          <div className="space-y-4">
             <div
-              className={`text-center space-y-4 transition-all duration-300 ease-in-out ${
+              className={`text-center space-y-3 transition-opacity duration-300 ease-in-out ${
                 isTransitioning ? "opacity-50" : "opacity-100"
               }`}
             >
-              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
-                <IconComponent className="h-4 w-4 text-blue-600" />
+              <div className="w-11 h-11 bg-primary-50 border border-primary-100 rounded-full flex items-center justify-center mx-auto">
+                <IconComponent className="h-5 w-5 text-primary-600" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">{tip.title}</h3>
+              <h3 className="text-base sm:text-lg font-bold text-gray-900">{tip.title}</h3>
               <p className="text-gray-600 leading-relaxed text-sm max-w-md mx-auto">
                 {tip.description}
               </p>
@@ -188,40 +223,40 @@ export function ScreenFatigueReminder() {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t bg-blue-100 rounded-b-lg sticky bottom-0 z-[10003]">
+        <div className="p-4 border-t border-primary-100 bg-primary-50/70 flex-shrink-0">
           {/* Action buttons */}
-          <div className="space-y-4 py-1">
-            <div className="grid grid-cols-2 gap-3">
-              <Button
-                variant="ghost"
-                onClick={handleClose}
-                className="h-8 text-sm hover:bg-white transition-all duration-200"
-              >
-                Close 
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleNextTip}
-                className="h-8 text-sm shadow-sm hover:shadow-md transition-all duration-200"
-              >
-                Next Tip
-              </Button>
-            </div>
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleClose}
+              className="min-h-[42px] sm:min-h-9 text-sm text-gray-700 hover:bg-white"
+            >
+              Close
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleNextTip}
+              className="min-h-[42px] sm:min-h-9 text-sm bg-white"
+            >
+              Next Tip
+            </Button>
           </div>
 
           {/* Tip counter */}
-          <div className="text-center space-y-3 py-2">
-            <p className="text-sm text-gray-500">
+          <div className="text-center space-y-2">
+            <p className="text-xs sm:text-sm text-gray-600">
               Health Tip {currentTip + 1} of {SCREEN_FATIGUE_TIPS.length}
             </p>
-            <div className="flex justify-center gap-1">
+            <div className="flex justify-center gap-1.5" aria-hidden="true">
               {SCREEN_FATIGUE_TIPS.map((_, index) => (
                 <div
                   key={index}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     index === currentTip
-                      ? "bg-blue-600 w-6"
-                      : "bg-gray-300 w-1.5"
+                      ? "bg-primary-600 w-6"
+                      : "bg-primary-200 w-1.5"
                   }`}
                 />
               ))}

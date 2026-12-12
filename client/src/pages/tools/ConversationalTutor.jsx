@@ -26,6 +26,7 @@ import {
   Square,
 } from "lucide-react";
 import { Input } from "../../components/ui/input";
+import { PageHeader } from "../../components/ui/PageHeader";
 import backEndURL from "../../hooks/helper";
 import { useAuth } from "../../hooks/useAuth";
 import { auth } from "../../lib/firebase";
@@ -1517,14 +1518,14 @@ export function ConversationalTutor() {
   // Show auth loading or session check loading state
   if (authLoading || checkingForActiveSession) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[600px]">
+      <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-10rem)]">
         <div className="relative">
           {/* Elegant pulsing circle behind the icon */}
           <div className="absolute inset-0 rounded-full bg-primary/10 animate-ping"></div>
 
           {/* Main circle with icon */}
           <div className="relative flex items-center justify-center h-16 w-16 rounded-full bg-background border border-primary/30 shadow-sm">
-            <MessageSquare className="h-7 w-7 text-primary animate-pulse" />
+            <MessageSquare className="h-7 w-7 text-primary animate-pulse" aria-hidden="true" />
           </div>
 
           {/* Minimal loading dots */}
@@ -1557,14 +1558,14 @@ export function ConversationalTutor() {
   // Show login prompt if not authenticated
   if (!user) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[600px] space-y-4 p-4">
-        <AlertCircle className="h-12 w-12 text-destructive" />
+      <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-10rem)] space-y-4 p-4">
+        <AlertCircle className="h-12 w-12 text-destructive" aria-hidden="true" />
         <h2 className="text-2xl font-bold">{UI_TEXT.loginRequired}</h2>
         <p className="text-center text-muted-foreground max-w-md">
           {UI_TEXT.loginMessage}
         </p>
         <Button onClick={() => navigate("/auth/login")} className="mt-2">
-          <LogIn className="h-4 w-4 mr-2" />
+          <LogIn className="h-4 w-4 mr-2" aria-hidden="true" />
           {UI_TEXT.loginButton}
         </Button>
       </div>
@@ -1572,15 +1573,12 @@ export function ConversationalTutor() {
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto py-2 sm:py-4 flex flex-col gap-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-4">
-        <div className="text-center sm:text-left">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold">
-            {UI_TEXT.voiceTutor}
-          </h1>
-          <p className="text-base text-muted-foreground">{UI_TEXT.interactiveVoice}</p>
-        </div>
-      </div>
+    <div className="w-full max-w-6xl mx-auto flex flex-col gap-5">
+      <PageHeader
+        icon={Mic}
+        title={UI_TEXT.voiceTutor}
+        description={UI_TEXT.interactiveVoice}
+      />
 
       {!isOnline ? (
         // Offline block screen
@@ -1617,28 +1615,30 @@ export function ConversationalTutor() {
               </CardTitle>
               <CardDescription>{UI_TEXT.selectInteraction}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3">
               {modes.map((mode) => (
-                <div
+                <button
+                  type="button"
                   key={mode.id}
-                  className={`flex items-center space-x-3 p-3 rounded-lg cursor-pointer border transition-colors shadow-sm hover:shadow-md ${selectedMode === mode.id
+                  aria-pressed={selectedMode === mode.id}
+                  className={`w-full text-left flex items-center space-x-3 p-3.5 rounded-xl cursor-pointer border transition-all shadow-xs hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${selectedMode === mode.id
                     ? "border-primary bg-primary/10"
-                    : "border-border hover:border-primary/50"
+                    : "border-border hover:border-primary/50 bg-white"
                     }`}
                   onClick={() => setSelectedMode(mode.id)}
                 >
-                  <div className="bg-primary/20 p-2 rounded-full flex-shrink-0">
-                    <mode.icon className="h-5 w-5 text-primary" />
+                  <div className="bg-primary/15 p-2.5 rounded-full flex-shrink-0">
+                    <mode.icon className="h-5 w-5 text-primary-600" aria-hidden="true" />
                   </div>
-                  <div>
-                    <h3 className="font-medium text-base">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-medium text-base text-gray-900">
                       {mode.name}
                     </h3>
                     <p className="text-sm text-muted-foreground">
                       {mode.description}
                     </p>
                   </div>
-                </div>
+                </button>
               ))}
             </CardContent>
           </Card>
@@ -1652,7 +1652,11 @@ export function ConversationalTutor() {
             </CardHeader>
             <CardContent className="space-y-4 flex-grow">
               <div className="space-y-2">
+                <label htmlFor="tutor-subject-input" className="sr-only">
+                  {UI_TEXT.subjectFocus}
+                </label>
                 <Input
+                  id="tutor-subject-input"
                   placeholder={UI_TEXT.subjectPlaceholder}
                   value={selectedSubject}
                   onChange={(e) => setSelectedSubject(e.target.value)}
@@ -1702,10 +1706,10 @@ export function ConversationalTutor() {
           {/* Chat area */}
           <Card className="lg:col-span-2 relative flex flex-col w-full h-[70dvh] lg:h-[78dvh] overflow-hidden shadow-md">
             {/* Fixed Header */}
-            <CardHeader className="flex-shrink-0 bg-card pb-3 border-b shadow-sm z-10">
-              <div className="flex items-center justify-between gap-4">
+            <CardHeader className="flex-shrink-0 bg-card p-3 sm:p-5 border-b shadow-sm z-10">
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
                 <div className="min-w-0 flex-1">
-                  <CardTitle className="text-xl truncate">
+                  <CardTitle className="text-lg sm:text-xl truncate">
                     {selectedMode === "tutor"
                       ? "AI Tutor"
                       : modes.find((m) => m.id === selectedMode)?.name}
@@ -1714,12 +1718,13 @@ export function ConversationalTutor() {
                     {selectedSubject || UI_TEXT.noSubject}
                   </CardDescription>
                 </div>
-                <div className="flex justify-end">
+                <div className="flex justify-end flex-shrink-0">
                   <Button
                     variant={isVoiceEnabled ? "default" : "outline"}
                     size="sm"
+                    aria-pressed={isVoiceEnabled}
                     onClick={toggleVoice}
-                    className="flex items-center gap-2 text-sm px-3 h-8"
+                    className="flex items-center gap-2 text-xs sm:text-sm px-3 h-9"
                     title={
                       isVoiceEnabled
                         ? "Voice output enabled"
@@ -1755,16 +1760,16 @@ export function ConversationalTutor() {
                           } w-full`}
                       >
                         <div
-                          className={`max-w-[85%] rounded-lg p-4 shadow-sm ${message.role === "user"
-                            ? "bg-primary text-primary-foreground"
+                          className={`max-w-[85%] min-w-0 rounded-xl p-3 sm:p-4 shadow-sm ${message.role === "user"
+                            ? "bg-primary-600 text-white"
                             : message.role === "system"
                               ? "bg-muted text-muted-foreground text-sm"
-                              : "bg-secondary"
+                              : "bg-gray-100 text-gray-900 border border-gray-200"
                             }`}
                         >
                           {message.role === "user" && message.isVoiceInput && (
-                            <div className="flex items-center justify-end text-xs text-primary-foreground/70 mb-2">
-                              <Mic className="h-3 w-3" />
+                            <div className="flex items-center justify-end text-xs text-white/80 mb-2">
+                              <Mic className="h-3 w-3" aria-hidden="true" />
                               <span className="ml-1">
                                 {UI_TEXT.voiceMessage}
                               </span>
@@ -1775,12 +1780,12 @@ export function ConversationalTutor() {
                             isSpeaking &&
                             currentSpeakingMessageId === message.id && (
                               <div className="flex items-center text-xs text-muted-foreground mb-2">
-                                <Volume2 className="h-3 w-3 mr-1 animate-pulse" />
+                                <Volume2 className="h-3 w-3 mr-1 animate-pulse" aria-hidden="true" />
                                 <span>{UI_TEXT.speaking}</span>
                               </div>
                             )}
 
-                          <div className="whitespace-pre-wrap break-words text-sm p-1">
+                          <div className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm p-0.5">
                             {message.content}
                           </div>
 
@@ -1792,24 +1797,24 @@ export function ConversationalTutor() {
                                   <Button
                                     variant="destructive"
                                     size="sm"
-                                    className="h-6 px-2 text-xs"
+                                    className="h-8 sm:h-7 px-2.5 text-xs"
                                     onClick={stopSpeaking}
                                     title="Stop speaking"
                                   >
-                                    <Square className="h-3 w-3 mr-1" />
+                                    <Square className="h-3 w-3 mr-1" aria-hidden="true" />
                                     <span>Stop</span>
                                   </Button>
                                 ) : (
                                   <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="h-6 px-2 text-xs"
+                                    className="h-8 sm:h-7 px-2.5 text-xs bg-white/70 hover:bg-white"
                                     onClick={() =>
                                       speakText(message.content, message.id)
                                     }
                                     title={UI_TEXT.speakAgain}
                                   >
-                                    <Play className="h-3 w-3 mr-1" />
+                                    <Play className="h-3 w-3 mr-1" aria-hidden="true" />
                                     <span>Play</span>
                                   </Button>
                                 ))}
@@ -1851,11 +1856,14 @@ export function ConversationalTutor() {
               </CardContent>
             </div>
             {/* Fixed Mic Section at Bottom */}
-            <CardFooter className="sticky bottom-0 left-0 right-0 z-10 border-t bg-card pt-3 pb-4 px-6 shadow-sm">
+            <CardFooter className="flex-shrink-0 z-10 border-t bg-card pt-3 pb-4 px-3 sm:px-6 shadow-sm">
               <div className="flex w-full flex-col items-center space-y-3">
                 {transcript && transcript.trim().length > 0 && micState === MicState.ACTIVE && (
-                  <div
-                    className="text-muted-foreground hover:text-destructive cursor-pointer text-sm"
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground hover:text-destructive h-8 px-3 text-xs sm:text-sm"
                     onClick={() => {
                       setTranscript("");
                       
@@ -1873,8 +1881,8 @@ export function ConversationalTutor() {
                       setMicState(MicState.INACTIVE);
                     }}
                   >
-                    Clear
-                  </div>
+                    Clear transcript
+                  </Button>
                 )}
                 <Button
                   variant={
@@ -1952,11 +1960,11 @@ export function ConversationalTutor() {
           </Card>
 
           {/* Info panel */}
-          <Card className="lg:col-span-1 relative flex flex-col w-full lg:max-h-[78dvh] overflow-y-auto shadow-md">
-            <CardHeader className="sticky top-0 z-10 bg-card pb-3 border-b shadow-sm">
-              <CardTitle className="text-xl">Session Info</CardTitle>
+          <Card className="lg:col-span-1 relative flex flex-col w-full lg:max-h-[78dvh] overflow-hidden shadow-md">
+            <CardHeader className="flex-shrink-0 bg-card p-4 sm:p-5 border-b shadow-xs">
+              <CardTitle className="text-lg sm:text-xl">Session Info</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4 p-6">
+            <CardContent className="flex flex-col gap-4 p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto">
               <div>
                 <h3 className="font-medium mb-2 text-base">Mode</h3>
                 <Badge variant="secondary" className="text-sm">
@@ -1978,11 +1986,12 @@ export function ConversationalTutor() {
                   <div className="space-y-4">
                     {/* Voice selector */}
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-gray-500 block">Select Voice</label>
+                      <label htmlFor="tutor-voice-select" className="text-xs font-semibold text-gray-500 block">Select Voice</label>
                       <select
+                        id="tutor-voice-select"
                         value={selectedVoiceName}
                         onChange={(e) => setSelectedVoiceName(e.target.value)}
-                        className="w-full text-xs p-2 border border-gray-200 rounded bg-white text-gray-700 outline-none focus:ring-1 focus:ring-primary"
+                        className="w-full text-sm sm:text-xs h-10 sm:h-9 px-2.5 border border-gray-200 rounded-lg bg-white text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {browserVoices.map((voice) => (
                           <option key={voice.name} value={voice.name}>
@@ -1995,34 +2004,38 @@ export function ConversationalTutor() {
                     {/* Speed/Rate slider */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs font-semibold text-gray-500">
-                        <span>Speed</span>
+                        <label htmlFor="tutor-rate-slider">Speed</label>
                         <span>{voiceRate.toFixed(1)}x</span>
                       </div>
                       <input
+                        id="tutor-rate-slider"
+                        aria-label="Voice speech speed"
                         type="range"
                         min="0.5"
                         max="2.0"
                         step="0.1"
                         value={voiceRate}
                         onChange={(e) => setVoiceRate(parseFloat(e.target.value))}
-                        className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        className="w-full h-2 py-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
                       />
                     </div>
 
                     {/* Pitch slider */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs font-semibold text-gray-500">
-                        <span>Pitch</span>
+                        <label htmlFor="tutor-pitch-slider">Pitch</label>
                         <span>{voicePitch.toFixed(1)}</span>
                       </div>
                       <input
+                        id="tutor-pitch-slider"
+                        aria-label="Voice speech pitch"
                         type="range"
                         min="0.5"
                         max="2.0"
                         step="0.1"
                         value={voicePitch}
                         onChange={(e) => setVoicePitch(parseFloat(e.target.value))}
-                        className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        className="w-full h-2 py-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
                       />
                     </div>
                   </div>
@@ -2033,24 +2046,24 @@ export function ConversationalTutor() {
                 <h3 className="font-medium mb-3 text-base">Quick Tips</h3>
                 <ul className="text-sm space-y-3">
                   <li className="flex items-start">
-                    <Mic className="h-4 w-4 mr-2 mt-0.5 text-primary flex-shrink-0" />
+                    <Mic className="h-4 w-4 mr-2 mt-0.5 text-primary flex-shrink-0" aria-hidden="true" />
                     <span className="leading-relaxed">
                       Click the microphone button to start and stop recording
                     </span>
                   </li>
                   <li className="flex items-start">
-                    <Volume2 className="h-4 w-4 mr-2 mt-0.5 text-primary flex-shrink-0" />
+                    <Volume2 className="h-4 w-4 mr-2 mt-0.5 text-primary flex-shrink-0" aria-hidden="true" />
                     <span className="leading-relaxed">
                       Use the Voice On/Off button at the top to control voice
                       output
                     </span>
                   </li>
                   <li className="flex items-start">
-                    <Play className="h-4 w-4 mr-2 mt-0.5 text-primary flex-shrink-0" />
+                    <Play className="h-4 w-4 mr-2 mt-0.5 text-primary flex-shrink-0" aria-hidden="true" />
                     <span className="leading-relaxed">Click Play on any message to hear it again</span>
                   </li>
                   <li className="flex items-start">
-                    <AlertCircle className="h-4 w-4 mr-2 mt-0.5 text-destructive flex-shrink-0" />
+                    <AlertCircle className="h-4 w-4 mr-2 mt-0.5 text-destructive flex-shrink-0" aria-hidden="true" />
                     <span className="font-medium leading-relaxed">
                       To end the session, use the red button below
                     </span>
@@ -2058,10 +2071,10 @@ export function ConversationalTutor() {
                 </ul>
               </div>
             </CardContent>
-            <CardFooter className="sticky bottom-0 left-0 right-0 z-10 border-t bg-card py-3 px-6 shadow-sm">
+            <CardFooter className="flex-shrink-0 border-t bg-card py-3 px-4 sm:px-5 shadow-xs">
               <Button
                 variant="destructive"
-                className="w-full h-12 text-base font-medium shadow-md hover:bg-red-600 hover:shadow-lg"
+                className="w-full h-11 text-base font-medium shadow-sm hover:bg-red-600 hover:shadow-md"
                 onClick={endSession}
                 disabled={isEndingSession || isLoading}
               >

@@ -14,11 +14,7 @@ export function PageTransition({ children }) {
   return (
     <div
       key={location.pathname}
-      className="w-full"
-      style={{
-        animation: 'fadeIn 0.5s ease-in-out',
-        opacity: 1
-      }}
+      className="w-full min-w-0 page-fade-in"
     >
       {children}
     </div>

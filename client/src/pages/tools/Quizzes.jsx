@@ -10,6 +10,8 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Badge } from "../../components/ui/badge";
 import { Progress } from "../../components/ui/progress";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import {
   Tabs,
   TabsContent,
@@ -58,6 +60,7 @@ export function Quizzes() {
 
   // Set active tab to "create" if coming from roadmap
   const [activeTab, setActiveTab] = useState(roadmapData?.fromRoadmap ? "create" : "browse");
+  const [confirmAction, setConfirmAction] = useState(null);
 
   // Quiz history state
   const [quizHistory, setQuizHistory] = useState([]);
@@ -227,15 +230,6 @@ export function Quizzes() {
 
   const clearQuizHistory = async () => {
     try {
-      // Show confirmation dialog
-      if (
-        !window.confirm(
-          "Are you sure you want to clear all quiz history? This action cannot be undone."
-        )
-      ) {
-        return;
-      }
-
       // Only allow clearing if user is authenticated
       if (!user?.email) {
         toast.error("Please login to manage quiz history.");
@@ -246,6 +240,7 @@ export function Quizzes() {
         setQuizHistory([]);
         setCachedData(user.email, "quiz_history", []);
         queueSyncAction(user.email, "CLEAR_QUIZ_HISTORY", { userEmail: user.email });
+        toast.success("Quiz history cleared locally.");
         return;
       }
 
@@ -255,6 +250,7 @@ export function Quizzes() {
         // Clear local state
         setQuizHistory([]);
         setCachedData(user.email, "quiz_history", []);
+        toast.success("Quiz history cleared.");
       } else {
         throw new Error(result.error?.message || "Failed to clear quiz history");
       }
@@ -353,21 +349,13 @@ export function Quizzes() {
 
   const deleteQuiz = async (quizId) => {
     try {
-      // Show confirmation dialog
-      if (
-        !window.confirm(
-          "Are you sure you want to delete this quiz? This action cannot be undone."
-        )
-      ) {
-        return;
-      }
-
       if (!navigator.onLine) {
         // Delete locally and cache updated state immediately
         const updatedQuizzes = quizzes.filter((q) => q.id !== quizId);
         setQuizzes(updatedQuizzes);
         setCachedData(user.email, "quizzes", updatedQuizzes);
         queueSyncAction(user.email, "DELETE_QUIZ", { quizId });
+        toast.success("Quiz deleted locally.");
         return;
       }
 
@@ -376,6 +364,7 @@ export function Quizzes() {
       if (result.success) {
         // Reload quizzes to update the list
         await loadQuizzes();
+        toast.success("Quiz deleted.");
       } else {
         throw new Error(result.error?.message || "Failed to delete quiz");
       }
@@ -523,31 +512,58 @@ export function Quizzes() {
     }
   };
 
-  // Glassmorphic Quiz Modal
-  const QuizModal = () => {
+  // Close Quiz Modal on Escape key and lock background scroll
+  useEffect(() => {
+    if (!showQuizModal || !currentQuiz) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        closeQuizModal();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showQuizModal, currentQuiz]);
+
+  const renderQuizModal = () => {
     if (!showQuizModal || !currentQuiz) return null;
 
     if (showResults && results) {
-      // Pop Up showing results
       return (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[999] p-2 sm:p-4">
-          <div className="bg-white/95 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl shadow-2xl max-w-[95vw] sm:max-w-2xl lg:max-w-4xl w-full max-h-[95dvh] sm:max-h-[90dvh] overflow-y-auto">
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-[200] p-3 sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeQuizModal();
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quiz-results-title"
+            className="bg-white border border-gray-200 rounded-xl sm:rounded-2xl shadow-2xl max-w-[95vw] sm:max-w-2xl lg:max-w-4xl w-full max-h-[92dvh] flex flex-col overflow-hidden"
+          >
             {/* Results Header */}
-            <div className="p-4 sm:p-6 text-center border-b border-white/20">
+            <div className="p-4 sm:p-6 text-center border-b border-gray-200 flex-shrink-0">
               <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-100 rounded-full flex items-center justify-center">
-                <Trophy className="h-6 w-6 sm:h-8 sm:w-8 text-green-600" />
+                <Trophy className="h-6 w-6 sm:h-8 sm:w-8 text-green-600" aria-hidden="true" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold mb-2">
+              <h2 id="quiz-results-title" className="text-xl sm:text-2xl font-bold mb-1.5 break-words">
                 Quiz Complete!
               </h2>
-              <p className="text-sm sm:text-base text-gray-600 mb-3 sm:mb-4 px-2">
+              <p className="text-sm sm:text-base text-gray-600 mb-3 px-2 break-words">
                 You scored {results.percentage}% on {currentQuiz.title}
               </p>
               <div
                 className={`text-3xl sm:text-4xl font-bold ${results.percentage >= 80
-                  ? "text-green-600"
+                  ? "text-green-700"
                   : results.percentage >= 60
-                    ? "text-yellow-600"
+                    ? "text-amber-700"
                     : "text-red-600"
                   }`}
               >
@@ -556,23 +572,23 @@ export function Quizzes() {
             </div>
 
             {/* Results Content */}
-            <div className="p-3 sm:p-6 space-y-3 sm:space-y-4 max-h-60 sm:max-h-96 overflow-y-auto">
+            <div className="p-4 sm:p-6 space-y-3 sm:space-y-4 flex-1 min-h-0 overflow-y-auto bg-gray-50/50">
               {results.feedback.map((item) => (
                 <div
                   key={item.question_id}
-                  className="p-3 sm:p-4 border border-white/20 rounded-lg bg-white/50"
+                  className="p-3.5 sm:p-4 border border-gray-200 rounded-xl bg-white"
                 >
-                  <div className="flex items-start gap-2 sm:gap-3">
+                  <div className="flex items-start gap-2.5 sm:gap-3">
                     {item.is_correct ? (
-                      <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 mt-1 flex-shrink-0" />
+                      <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                     ) : (
-                      <X className="h-4 w-4 sm:h-5 sm:w-5 text-red-500 mt-1 flex-shrink-0" />
+                      <X className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm sm:text-base font-medium mb-2 break-words">
+                      <p className="text-sm sm:text-base font-medium text-gray-900 mb-2 break-words">
                         {item.question}
                       </p>
-                      <div className="text-xs sm:text-sm space-y-1">
+                      <div className="text-xs sm:text-sm space-y-1 text-gray-700">
                         <p className="break-words">
                           <span className="font-medium">Your answer:</span>{" "}
                           {item.user_answer || "Not answered"}
@@ -589,8 +605,8 @@ export function Quizzes() {
             </div>
 
             {/* Results Footer */}
-            <div className="p-4 sm:p-6 border-t border-white/20 flex flex-col sm:flex-row justify-center gap-2 sm:gap-4">
-              <Button onClick={closeQuizModal} className="text-md">
+            <div className="p-4 sm:p-5 border-t border-gray-200 bg-white flex justify-center flex-shrink-0">
+              <Button onClick={closeQuizModal} className="w-full sm:w-auto px-8">
                 Back to Quizzes
               </Button>
             </div>
@@ -604,54 +620,60 @@ export function Quizzes() {
       ((currentQuestion + 1) / currentQuiz.quiz_data.questions.length) * 100;
 
     return (
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[999] p-2 sm:p-4">
+      <div
+        className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-[200] p-3 sm:p-4"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeQuizModal();
+        }}
+      >
         <div
-          className="bg-white/95 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl shadow-2xl max-w-[95vw] sm:max-w-2xl lg:max-w-4xl w-full max-h-[95dvh] sm:max-h-[90dvh] flex flex-col"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="active-quiz-title"
+          className="bg-white border border-gray-200 rounded-xl sm:rounded-2xl shadow-2xl max-w-[95vw] sm:max-w-2xl lg:max-w-4xl w-full max-h-[92dvh] flex flex-col overflow-hidden"
         >
           {/* Quiz Header - fixed at top */}
-          <div className="p-4 sm:p-6 border-b border-white/20 sticky top-0 z-10 bg-white/90 backdrop-blur-md rounded-t-xl sm:rounded-t-2xl">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
+          <div className="p-4 sm:p-6 border-b border-gray-200 flex-shrink-0 bg-white">
+            <div className="flex items-start sm:items-center justify-between mb-3 sm:mb-4 gap-3">
               <div className="min-w-0 flex-1">
-                <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2 truncate">
-                  <Brain className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+                <h2 id="active-quiz-title" className="text-base sm:text-xl font-bold flex items-center gap-2 min-w-0">
+                  <Brain className="h-5 w-5 text-primary-600 flex-shrink-0" aria-hidden="true" />
                   <span className="truncate">{currentQuiz.title}</span>
                 </h2>
-                <p className="text-sm text-gray-600">
+                <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
                   Question {currentQuestion + 1} of {currentQuiz.quiz_data.questions.length}
                 </p>
               </div>
-              <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+              <div className="flex items-center flex-shrink-0">
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   onClick={closeQuizModal}
-                  className="text-xs"
+                  className="text-xs h-9"
                 >
-                  <XCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                  <XCircle className="h-4 w-4 mr-1.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Exit Quiz</span>
                   <span className="sm:hidden">Exit</span>
                 </Button>
               </div>
             </div>
-            <Progress value={progress} className="bg-white/30" />
+            <Progress value={progress} className="bg-gray-200" />
           </div>
 
           {/* Question Content - scrollable middle */}
-          <div
-            className="flex-1 overflow-y-auto p-4 sm:p-6"
-            style={{ minHeight: 0 }}
-          >
-            <h3 className="text-base sm:text-lg font-medium mb-4 sm:mb-6 break-words">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
+            <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-4 sm:mb-6 break-words">
               {question.question}
             </h3>
 
-            <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
+            <div className="space-y-2.5 sm:space-y-3 mb-2">
               {question.options.map((option, index) => (
                 <label
                   key={index}
-                  className={`flex items-start p-3 sm:p-4 border border-white/20 rounded-lg cursor-pointer transition-all ${answers[question.id] === option
-                    ? "border-blue-500 bg-blue-50/50 backdrop-blur-sm"
-                    : "hover:bg-white/30 backdrop-blur-sm"
+                  className={`flex items-start p-3.5 sm:p-4 border rounded-xl cursor-pointer transition-all ${answers[question.id] === option
+                    ? "border-primary bg-primary-50/70 shadow-xs"
+                    : "border-gray-200 hover:bg-gray-50"
                     }`}
                 >
                   <input
@@ -660,9 +682,9 @@ export function Quizzes() {
                     value={option}
                     checked={answers[question.id] === option}
                     onChange={() => handleAnswer(question.id, option)}
-                    className="mr-2 sm:mr-3 mt-0.5 flex-shrink-0"
+                    className="mr-3 mt-1 flex-shrink-0 accent-primary"
                   />
-                  <span className="text-sm sm:text-base break-words">
+                  <span className="text-sm sm:text-base text-gray-800 break-words">
                     {option}
                   </span>
                 </label>
@@ -671,19 +693,21 @@ export function Quizzes() {
           </div>
 
           {/* Navigation - fixed at bottom */}
-          <div className="flex flex-col sm:flex-row justify-between gap-2 sm:gap-0 sticky bottom-0 z-10 bg-white/90 backdrop-blur-md border-t border-white/20 p-4 sm:p-6 rounded-b-xl sm:rounded-b-2xl">
+          <div className="flex flex-col sm:flex-row justify-between gap-2.5 sm:gap-3 flex-shrink-0 bg-gray-50 border-t border-gray-200 p-4 sm:p-5">
             <Button
+              type="button"
               variant="outline"
               onClick={prevQuestion}
               disabled={currentQuestion === 0}
-              className="text-sm order-2 sm:order-1"
+              className="text-sm order-2 sm:order-1 min-h-[42px] sm:min-h-0"
             >
               Previous
             </Button>
             <Button
+              type="button"
               onClick={nextQuestion}
               disabled={answers[question.id] === undefined}
-              className="bg-blue-600 hover:bg-blue-700 text-sm order-1 sm:order-2"
+              className="text-sm order-1 sm:order-2 min-h-[42px] sm:min-h-0"
             >
               {currentQuestion === currentQuiz.quiz_data.questions.length - 1 ? (
                 <>
@@ -711,33 +735,29 @@ export function Quizzes() {
   // Don't render until auth state is determined
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+      <div className="flex items-center justify-center min-h-[calc(100dvh-8rem)]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6 p-2 sm:p-4 lg:p-6">
-      {/* Header */}
-      <div className="text-center sm:text-left">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
-            Interactive Quizzes
-          </h1>
-          {roadmapData?.fromRoadmap && (
-            <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-200 mt-2 sm:mt-0">
+    <div className="space-y-5 sm:space-y-6 max-w-6xl mx-auto">
+      <PageHeader
+        icon={Brain}
+        title="Interactive Quizzes"
+        description="Test your knowledge with AI-generated quizzes and track your progress."
+        badge={
+          roadmapData?.fromRoadmap ? (
+            <Badge variant="secondary" className="max-w-full truncate">
               From Roadmap: {roadmapData.quizTopic}
             </Badge>
-          )}
-        </div>
-        <p className="text-sm sm:text-base text-gray-600">
-          Test your knowledge with AI-generated quizzes and track your progress.
-        </p>
-      </div>
+          ) : null
+        }
+      />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:flex gap-1">
+        <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex gap-1">
           <TabsTrigger value="browse" className="text-xs sm:text-sm py-2">
             <span className="hidden sm:inline">Browse Quizzes</span>
             <span className="sm:hidden">Browse</span>
@@ -755,35 +775,33 @@ export function Quizzes() {
         <TabsContent value="browse" className="space-y-4 sm:space-y-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+              <Loader2 className="h-6 w-6 animate-spin text-primary-600" />
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
               {quizzes.map((quiz) => (
                 <Card
                   key={quiz.id}
-                  className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 h-full flex flex-col bg-gradient-to-br from-white to-gray-50/50 border border-gray-200/60 hover:border-primary/20"
+                  interactive
+                  className="group hover:shadow-xl h-full flex flex-col bg-gradient-to-br from-white to-gray-50/50 border border-gray-200/80 hover:border-primary/30"
                 >
                   {/* Card Header - Redesigned */}
                   <CardHeader className="pb-3 sm:pb-4">
                     {/* Top Row - Category & Status */}
-                    <div className="flex items-center justify-between mb-2 sm:mb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
                       <Badge
                         variant="secondary"
-                        className="text-[10px] sm:text-xs px-2 py-1 bg-primary/10 text-primary border-primary/20 font-medium"
+                        className="text-[11px] sm:text-xs max-w-full truncate"
                       >
                         {quiz.category}
                       </Badge>
                       {quiz.completed && (
                         <Badge
                           variant="success"
-                          className="text-[10px] sm:text-xs px-2 py-1 bg-green-100 text-green-700 border-green-200"
+                          className="text-[11px] sm:text-xs bg-green-100 text-green-800 border-green-200 hover:bg-green-100"
                         >
-                          <Trophy className="h-3 w-3 mr-1" />
-                          <span className="hidden xs:inline">
-                            {quiz.score}%
-                          </span>
-                          <span className="xs:hidden">{quiz.score}</span>
+                          <Trophy className="h-3 w-3 mr-1" aria-hidden="true" />
+                          <span>{quiz.score}%</span>
                         </Badge>
                       )}
                     </div>
@@ -865,12 +883,13 @@ export function Quizzes() {
                       </Button>
 
                       <Button
+                        type="button"
                         variant="outline"
                         onClick={(e) => {
                           e.stopPropagation();
-                          deleteQuiz(quiz.id);
+                          setConfirmAction({ type: "deleteQuiz", quizId: quiz.id, title: quiz.title });
                         }}
-                        className="xs:w-auto w-full h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm text-gray-600 hover:text-red-600 hover:border-red-300 hover:bg-red-50 border-gray-300 transition-all duration-200"
+                        className="xs:w-auto w-full h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm text-gray-600 hover:text-red-600 hover:border-red-300 hover:bg-red-50 border-gray-300"
                         title="Delete quiz"
                       >
                         <span>Delete</span>
@@ -942,17 +961,18 @@ export function Quizzes() {
               )}
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Quiz Topic</label>
+                <label htmlFor="quiz-topic-input" className="text-sm font-medium text-gray-700">Quiz Topic</label>
                 <Input
+                  id="quiz-topic-input"
                   placeholder="Enter a topic (e.g., Python loops, React hooks, etc.)"
                   value={newQuizTopic}
                   onChange={(e) => setNewQuizTopic(e.target.value)}
-                  className="text-sm sm:text-base"
+                  className="text-base sm:text-sm"
                   disabled={!isOnline}
                 />
                 {roadmapData?.fromRoadmap && (
-                  <p className="text-xs text-blue-600 flex items-center gap-1">
-                    <Brain className="h-3 w-3" />
+                  <p className="text-xs text-primary-700 flex items-center gap-1">
+                    <Brain className="h-3 w-3" aria-hidden="true" />
                     Topic automatically filled from your roadmap
                   </p>
                 )}
@@ -960,9 +980,10 @@ export function Quizzes() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Difficulty</label>
+                  <label htmlFor="quiz-difficulty-select" className="text-sm font-medium text-gray-700">Difficulty</label>
                   <select
-                    className="w-full p-2 text-sm sm:text-base border rounded-md"
+                    id="quiz-difficulty-select"
+                    className="w-full h-11 px-3 py-2 text-base sm:text-sm bg-white border border-gray-300 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     value={difficulty}
                     onChange={(e) => setDifficulty(e.target.value)}
                     disabled={!isOnline}
@@ -973,14 +994,15 @@ export function Quizzes() {
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">
+                  <label htmlFor="quiz-count-select" className="text-sm font-medium text-gray-700">
                     Number of Questions
                   </label>
                   <select
-                    className="w-full p-2 text-sm sm:text-base border rounded-md"
+                    id="quiz-count-select"
+                    className="w-full h-11 px-3 py-2 text-base sm:text-sm bg-white border border-gray-300 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     value={numberOfQuestions}
                     onChange={(e) =>
-                      setNumberOfQuestions(parseInt(e.target.value))
+                      setNumberOfQuestions(parseInt(e.target.value, 10))
                     }
                     disabled={!isOnline}
                   >
@@ -1045,9 +1067,10 @@ export function Quizzes() {
                 </div>
                 {quizHistory.length > 0 && user && (
                   <Button
+                    type="button"
                     variant="outline"
                     size="sm"
-                    onClick={clearQuizHistory}
+                    onClick={() => setConfirmAction({ type: "clearHistory" })}
                     className="text-xs sm:text-sm text-red-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50 border-red-200 self-start sm:self-center"
                   >
                     <Trash2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
@@ -1104,7 +1127,7 @@ export function Quizzes() {
                   </div>
 
                   {/* History List */}
-                  <div className="space-y-2 sm:space-y-3 max-h-96 overflow-y-auto">
+                  <div className="space-y-2.5 sm:space-y-3">
                     {quizHistory.map((historyItem, index) => (
                       <div
                         key={historyItem.id || `history-${historyItem.completedAt || index}`}
@@ -1112,8 +1135,8 @@ export function Quizzes() {
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1 sm:mb-2">
-                              <h3 className="text-sm sm:text-base font-medium text-gray-900 truncate">
+                            <div className="flex flex-wrap items-center gap-2 mb-1 sm:mb-2">
+                              <h3 className="text-sm sm:text-base font-medium text-gray-900 truncate max-w-full">
                                 {historyItem.quizTitle}
                               </h3>
                               <Badge
@@ -1124,11 +1147,11 @@ export function Quizzes() {
                                       ? "warning"
                                       : "destructive"
                                 }
-                                className={`text-xs px-2 py-1 font-medium ${historyItem.difficulty === "easy"
-                                  ? "bg-green-100 text-green-700 border-green-200"
+                                className={`text-xs px-2 py-0.5 font-medium ${historyItem.difficulty === "easy"
+                                  ? "bg-green-100 text-green-800 border-green-200"
                                   : historyItem.difficulty === "medium"
-                                    ? "bg-yellow-100 text-yellow-700 border-yellow-200"
-                                    : "bg-red-100 text-red-700 border-red-200"
+                                    ? "bg-amber-100 text-amber-900 border-amber-200"
+                                    : "bg-red-100 text-red-800 border-red-200"
                                   }`}
                               >
                                 {(historyItem.difficulty || "medium")
@@ -1137,7 +1160,7 @@ export function Quizzes() {
                                   (historyItem.difficulty || "medium").slice(1)}
                               </Badge>
                             </div>
-                            <p className="text-xs sm:text-sm text-gray-600 mb-1">
+                            <p className="text-xs sm:text-sm text-gray-600 mb-1 break-words">
                               Topic: {historyItem.topic}
                             </p>
                             <p className="text-xs text-gray-500">
@@ -1167,9 +1190,9 @@ export function Quizzes() {
                               </div>
                               <div
                                 className={`text-sm sm:text-base font-bold ${historyItem.percentage >= 80
-                                  ? "text-green-600"
+                                  ? "text-green-700"
                                   : historyItem.percentage >= 60
-                                    ? "text-yellow-600"
+                                    ? "text-amber-700"
                                     : "text-red-600"
                                   }`}
                               >
@@ -1229,7 +1252,30 @@ export function Quizzes() {
         </TabsContent>
       </Tabs>
 
-      <QuizModal />
+      {renderQuizModal()}
+
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction(null);
+        }}
+        title={confirmAction?.type === "clearHistory" ? "Clear Quiz History" : "Delete Quiz"}
+        description={
+          confirmAction?.type === "clearHistory"
+            ? "Are you sure you want to clear all quiz history? This action cannot be undone."
+            : `Are you sure you want to delete "${confirmAction?.title || "this quiz"}"? This action cannot be undone.`
+        }
+        confirmLabel={confirmAction?.type === "clearHistory" ? "Clear History" : "Delete Quiz"}
+        onConfirm={async () => {
+          const action = confirmAction;
+          setConfirmAction(null);
+          if (action?.type === "clearHistory") {
+            await clearQuizHistory();
+          } else if (action?.type === "deleteQuiz" && action.quizId) {
+            await deleteQuiz(action.quizId);
+          }
+        }}
+      />
     </div>
   );
 }

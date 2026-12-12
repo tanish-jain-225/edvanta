@@ -2,36 +2,38 @@ import { useState, useEffect } from 'react';
 
 // Hook to manage responsive behavior
 export function useResponsive() {
-  const [isMobile, setIsMobile] = useState(false);
-  const [isTablet, setIsTablet] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const getInitialSize = () => {
+    const width = typeof window !== 'undefined' ? window.innerWidth : 1024;
+    return {
+      isMobile: width < 768,
+      isTablet: width >= 768 && width < 1024,
+      isDesktop: width >= 1024,
+    };
+  };
+
+  const [size, setSize] = useState(getInitialSize);
 
   useEffect(() => {
     const checkScreenSize = () => {
       const width = window.innerWidth;
-      setIsMobile(width < 768);
-      setIsTablet(width >= 768 && width < 1024);
-      setIsDesktop(width >= 1024);
+      setSize({
+        isMobile: width < 768,
+        isTablet: width >= 768 && width < 1024,
+        isDesktop: width >= 1024,
+      });
     };
 
-    // Check on mount
     checkScreenSize();
-
-    // Add event listener
     window.addEventListener('resize', checkScreenSize);
-
-    // Cleanup
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
 
   return {
-    isMobile,
-    isTablet,
-    isDesktop,
+    ...size,
     breakpoints: {
-      mobile: isMobile,
-      tablet: isTablet,
-      desktop: isDesktop,
+      mobile: size.isMobile,
+      tablet: size.isTablet,
+      desktop: size.isDesktop,
     }
   };
 }
@@ -44,25 +46,23 @@ export function useMobileMenu() {
   const close = () => setIsOpen(false);
   const toggle = () => setIsOpen(prev => !prev);
 
-  // Close menu when clicking outside or pressing escape
+  // Close menu when pressing escape & lock body scroll only while open
   useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleEscape = (event) => {
       if (event.key === 'Escape') {
         close();
       }
     };
 
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      // Prevent body scroll when menu is open
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-
+    document.addEventListener('keydown', handleEscape);
     return () => {
       document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
 

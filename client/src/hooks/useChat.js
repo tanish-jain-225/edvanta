@@ -171,13 +171,9 @@ export function useChat(user, authLoading) {
     }
   }, [user?.email, chatSessions]);
 
-  // Delete a session
+  // Delete a session (confirmation is handled by UI modal before invoking)
   const deleteSession = useCallback(async (sessionId) => {
     if (!user?.email) return;
-
-    if (!window.confirm("Are you sure you want to delete this chat session?")) {
-      return;
-    }
 
     // Stop speaking if active
     if (window.speechSynthesis) {

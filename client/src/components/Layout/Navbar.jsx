@@ -30,16 +30,23 @@ export function Navbar() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Close mobile menu on Escape key
+  // Close mobile menu on Escape key & lock body scroll while open
   useEffect(() => {
     if (!isMobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setIsMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isMobileMenuOpen]);
 
   const handleSignOut = async () => {
@@ -60,6 +67,13 @@ export function Navbar() {
     setIsMobileMenuOpen(false);
   };
 
+  const mobileLinkClass = (isActive, size = "base") =>
+    `block px-4 py-3 text-${size} font-medium rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+      isActive
+        ? "bg-primary/10 text-primary-700 border-l-4 border-primary"
+        : "text-gray-900 hover:bg-primary-50 hover:text-primary-700"
+    }`;
+
   return (
     <>
       <nav className="border-b border-gray-200 bg-white/95 backdrop-blur-sm fixed top-0 left-0 right-0 z-[100] shadow-md">
@@ -71,10 +85,9 @@ export function Navbar() {
                 src="/edvanta-logo.png"
                 alt="Edvanta Logo"
                 className="h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12"
-                loading="lazy"
               />
               <span
-                className="text-lg sm:text-xl lg:text-2xl font-bold text-primary"
+                className="text-lg sm:text-xl lg:text-2xl font-bold text-primary-600"
                 style={{
                   fontFamily:
                     "Poppins, Inter, system-ui, -apple-system, sans-serif",
@@ -115,11 +128,11 @@ export function Navbar() {
                         alt="Profile"
                         className="w-8 h-8 rounded-full object-cover border border-primary"
                         onError={(e) => {
-                          console.error("Error loading profile image:", e.target.src);
-                          e.target.src = '/default-avatar.svg';
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/default-avatar.svg';
                         }}
                       />
-                      <span className="text-sm font-medium text-gray-900 hidden lg:inline">
+                      <span className="text-sm font-medium text-gray-900 hidden lg:inline max-w-[140px] truncate">
                         {userProfile?.name || user.displayName || "User"}
                       </span>
                     </div>
@@ -144,50 +157,58 @@ export function Navbar() {
             <div className="md:hidden flex items-center space-x-2">
               <Button
                 variant="ghost"
-                size="sm"
+                size="icon"
                 onClick={toggleMobileMenu}
-                className="p-2"
+                className="h-11 w-11 p-2"
                 aria-label="Toggle mobile menu"
                 aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
               >
                 {isMobileMenuOpen ? (
-                  <X className="h-6 w-6" />
+                  <X className="h-6 w-6" aria-hidden="true" />
                 ) : (
-                  <Menu className="h-6 w-6" />
+                  <Menu className="h-6 w-6" aria-hidden="true" />
                 )}
               </Button>
             </div>
           </div>
         </div>
+      </nav>
 
-        {/* Mobile Menu Backdrop */}
-        {isMobileMenuOpen && (
-          <div
-            className="fixed inset-0 top-16 bg-black/30 backdrop-blur-xs z-40 md:hidden"
-            onClick={closeMobileMenu}
-            aria-hidden="true"
-          />
-        )}
-
-        {/* Mobile Menu */}
+      {/* Mobile Menu Backdrop (rendered outside sticky/blurred <nav> so fixed positioning spans full viewport) */}
+      {isMobileMenuOpen && (
         <div
-          className={`fixed top-16 right-0 h-[calc(100vh-4rem)] w-80 max-w-[85vw] bg-white border-l border-gray-200 shadow-2xl transform transition-transform duration-300 ease-in-out z-50 md:hidden ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
-            }`}
-        >
-          <div className="flex flex-col h-full">
-            {/* User Profile Section */}
-            {user && (
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-primary-50 to-primary-100/50">
-                <div className="flex items-center space-x-3">
-                  <img
-                    src={getUserProfileImage(user, userProfile)}
-                    alt="Profile"
-                    className="w-12 h-12 rounded-full object-cover border-2 border-primary"
-                    onError={(e) => {
-                      console.error("Error loading profile image:", e.target.src);
-                      e.target.src = '/default-avatar.svg';
-                    }}
-                  />
+          className="fixed inset-0 top-16 bg-black/30 backdrop-blur-xs z-[90] md:hidden"
+          onClick={closeMobileMenu}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Menu */}
+      <div
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
+        aria-hidden={!isMobileMenuOpen}
+        inert={!isMobileMenuOpen ? "" : undefined}
+        className={`fixed top-16 right-0 h-[calc(100dvh-4rem)] w-80 max-w-[85vw] bg-white border-l border-gray-200 shadow-2xl transform transition-transform duration-300 ease-in-out z-[95] md:hidden ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full pointer-events-none"
+          }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* User Profile Section */}
+          {user && (
+            <div className="p-5 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-primary-50 to-primary-100/50">
+              <div className="flex items-center space-x-3">
+                <img
+                  src={getUserProfileImage(user, userProfile)}
+                  alt="Profile"
+                  className="w-12 h-12 rounded-full object-cover border-2 border-primary flex-shrink-0"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/default-avatar.svg';
+                  }}
+                />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">
                       {userProfile?.name || user.displayName || "User"}
@@ -208,26 +229,14 @@ export function Navbar() {
                     <NavLink
                       to="/"
                       end
-                      className={({ isActive }) =>
-                        `block px-4 py-3 text-base font-medium rounded-lg transition-colors duration-200 ${
-                          isActive
-                            ? "bg-primary/10 text-primary border-l-4 border-primary"
-                            : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                        }`
-                      }
+                      className={({ isActive }) => mobileLinkClass(isActive, "base")}
                       onClick={closeMobileMenu}
                     >
                       Home
                     </NavLink>
                     <NavLink
                       to="/dashboard"
-                      className={({ isActive }) =>
-                        `block px-4 py-3 text-base font-medium rounded-lg transition-colors duration-200 ${
-                          isActive
-                            ? "bg-primary/10 text-primary border-l-4 border-primary"
-                            : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                        }`
-                      }
+                      className={({ isActive }) => mobileLinkClass(isActive, "base")}
                       onClick={closeMobileMenu}
                     >
                       Dashboard
@@ -236,81 +245,45 @@ export function Navbar() {
                       <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
                         Learning Tools
                       </p>
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         <NavLink
                           to="/tools/doubt-solving"
-                          className={({ isActive }) =>
-                            `block px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                              isActive
-                                ? "bg-primary/10 text-primary border-l-4 border-primary"
-                                : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                            }`
-                          }
+                          className={({ isActive }) => mobileLinkClass(isActive, "sm")}
                           onClick={closeMobileMenu}
                         >
                           Doubt Solving
                         </NavLink>
                         <NavLink
                           to="/tools/quizzes"
-                          className={({ isActive }) =>
-                            `block px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                              isActive
-                                ? "bg-primary/10 text-primary border-l-4 border-primary"
-                                : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                            }`
-                          }
+                          className={({ isActive }) => mobileLinkClass(isActive, "sm")}
                           onClick={closeMobileMenu}
                         >
                           Quizzes
                         </NavLink>
                         <NavLink
                           to="/tools/conversational-tutor"
-                          className={({ isActive }) =>
-                            `block px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                              isActive
-                                ? "bg-primary/10 text-primary border-l-4 border-primary"
-                                : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                            }`
-                          }
+                          className={({ isActive }) => mobileLinkClass(isActive, "sm")}
                           onClick={closeMobileMenu}
                         >
                           Voice Tutor
                         </NavLink>
                         <NavLink
                           to="/tools/roadmap"
-                          className={({ isActive }) =>
-                            `block px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                              isActive
-                                ? "bg-primary/10 text-primary border-l-4 border-primary"
-                                : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                            }`
-                          }
+                          className={({ isActive }) => mobileLinkClass(isActive, "sm")}
                           onClick={closeMobileMenu}
                         >
                           Career Roadmap
                         </NavLink>
                         <NavLink
                           to="/tools/visual-content"
-                          className={({ isActive }) =>
-                            `block px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                              isActive
-                                ? "bg-primary/10 text-primary border-l-4 border-primary"
-                                : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                            }`
-                          }
+                          className={({ isActive }) => mobileLinkClass(isActive, "sm")}
                           onClick={closeMobileMenu}
                         >
                           Visual Content
                         </NavLink>
                         <NavLink
                           to="/tools/resume-analysis"
-                          className={({ isActive }) =>
-                            `block px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                              isActive
-                                ? "bg-primary/10 text-primary border-l-4 border-primary"
-                                : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                            }`
-                          }
+                          className={({ isActive }) => mobileLinkClass(isActive, "sm")}
                           onClick={closeMobileMenu}
                         >
                           Resume Analyzer
@@ -323,13 +296,7 @@ export function Navbar() {
                     <NavLink
                       to="/"
                       end
-                      className={({ isActive }) =>
-                        `block px-4 py-3 text-base font-medium rounded-lg transition-colors duration-200 ${
-                          isActive
-                            ? "bg-primary/10 text-primary border-l-4 border-primary"
-                            : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                        }`
-                      }
+                      className={({ isActive }) => mobileLinkClass(isActive, "base")}
                       onClick={closeMobileMenu}
                     >
                       Home
@@ -337,20 +304,14 @@ export function Navbar() {
                     <div className="pt-4 border-t border-gray-200 space-y-3">
                       <NavLink
                         to="/auth/login"
-                        className={({ isActive }) =>
-                          `block px-4 py-3 text-base font-medium rounded-lg transition-colors duration-200 ${
-                            isActive
-                              ? "bg-primary/10 text-primary border-l-4 border-primary"
-                              : "text-gray-900 hover:bg-primary-50 hover:text-primary"
-                          }`
-                        }
+                        className={({ isActive }) => mobileLinkClass(isActive, "base")}
                         onClick={closeMobileMenu}
                       >
                         Login
                       </NavLink>
                       <Link
                         to="/auth/signup"
-                        className="block px-4 py-3 text-base font-medium bg-gradient-to-r from-primary to-primary-600 text-white rounded-lg hover:from-primary-600 hover:to-primary-700 transition-colors duration-200 text-center"
+                        className="block px-4 py-3 text-base font-medium bg-gradient-to-r from-primary to-primary-600 text-white rounded-lg hover:from-primary-600 hover:to-primary-700 transition-colors duration-200 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                         onClick={closeMobileMenu}
                       >
                         Sign Up
@@ -363,20 +324,19 @@ export function Navbar() {
 
             {/* Sign Out Button (for authenticated users) */}
             {user && (
-              <div className="p-6 border-t border-gray-200">
+              <div className="p-5 sm:p-6 border-t border-gray-200 safe-area-bottom">
                 <Button
                   variant="outline"
                   className="w-full justify-center"
                   onClick={handleSignOut}
                 >
-                  <LogOut className="h-4 w-4 mr-2" />
+                  <LogOut className="h-4 w-4 mr-2" aria-hidden="true" />
                   Sign Out
                 </Button>
               </div>
             )}
           </div>
         </div>
-      </nav>
     </>
   );
 }
