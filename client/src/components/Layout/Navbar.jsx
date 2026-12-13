@@ -8,7 +8,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import { getUserProfileImage } from "../../lib/utils";
 
 export function Navbar() {
-  const { user, userProfile } = useAuth();
+  const { user, userProfile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -119,7 +119,9 @@ export function Navbar() {
 
             {/* Desktop User Actions */}
             <div className="hidden md:flex items-center space-x-5">
-              {user ? (
+              {authLoading ? (
+                <div className="w-28 h-9 rounded-lg bg-gray-100 animate-pulse" aria-hidden="true" />
+              ) : user ? (
                 <>
                   <div className="flex items-center space-x-5">
                     <div className="flex items-center space-x-2">

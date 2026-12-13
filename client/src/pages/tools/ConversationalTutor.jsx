@@ -1519,37 +1519,9 @@ export function ConversationalTutor() {
   if (authLoading || checkingForActiveSession) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-10rem)]">
-        <div className="relative">
-          {/* Elegant pulsing circle behind the icon */}
-          <div className="absolute inset-0 rounded-full bg-primary/10 animate-ping"></div>
-
-          {/* Main circle with icon */}
-          <div className="relative flex items-center justify-center h-16 w-16 rounded-full bg-background border border-primary/30 shadow-sm">
-            <MessageSquare className="h-7 w-7 text-primary animate-pulse" aria-hidden="true" />
-          </div>
-
-          {/* Minimal loading dots */}
-          <div className="flex justify-center mt-2">
-            <div className="flex space-x-1">
-              <div
-                className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse"
-                style={{ animationDelay: "0ms" }}
-              ></div>
-              <div
-                className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse"
-                style={{ animationDelay: "300ms" }}
-              ></div>
-              <div
-                className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse"
-                style={{ animationDelay: "600ms" }}
-              ></div>
-            </div>
-          </div>
-        </div>
-
-        {/* Simple text - no description, keeping it minimal */}
-        <p className="text-sm text-muted-foreground mt-6">
-          {authLoading ? "Preparing your tutor" : "Restoring your session"}
+        <Loader2 className="h-8 w-8 text-primary-600 animate-spin" aria-hidden="true" />
+        <p className="text-sm text-gray-600 mt-4">
+          {authLoading ? "Loading voice tutor..." : "Restoring your session..."}
         </p>
       </div>
     );

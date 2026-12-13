@@ -22,7 +22,6 @@ export default defineConfig(({ mode }) => ({
           "vendor-firebase-firestore": ["firebase/firestore"],
           "vendor-ui": [
             "lucide-react",
-            "framer-motion",
             "@radix-ui/react-progress",
             "@radix-ui/react-slot",
             "@radix-ui/react-tabs",

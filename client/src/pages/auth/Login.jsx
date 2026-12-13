@@ -82,8 +82,8 @@ export function Login() {
 
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center p-4 sm:p-6">
-      <Card className="w-full max-w-md shadow-lg">
+    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50 flex items-center justify-center p-4 sm:p-6">
+      <Card className="w-full max-w-md shadow-sm border-gray-200">
         <CardHeader className="text-center px-4 sm:px-6">
           <div className="flex items-center justify-center mb-3 sm:mb-4">
             <img

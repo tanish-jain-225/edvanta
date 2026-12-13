@@ -16,7 +16,6 @@ import {
   MessageSquare,
   Mic,
   MapPin,
-  TrendingUp,
   Clock,
   BookOpen,
   Activity,
@@ -36,7 +35,7 @@ const CORE_TOOLS = [
     title: "Doubt Solver",
     description: "Get instant answers from AI-powered chatbot",
     href: "/tools/doubt-solving",
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-primary-50 text-primary-700 border border-primary-100",
     status: "working"
   },
   {
@@ -44,7 +43,7 @@ const CORE_TOOLS = [
     title: "Voice Tutor",
     description: "Interactive voice-based learning sessions",
     href: "/tools/conversational-tutor",
-    color: "bg-purple-100 text-purple-700",
+    color: "bg-primary-50 text-primary-700 border border-primary-100",
     status: "working"
   },
   {
@@ -52,7 +51,7 @@ const CORE_TOOLS = [
     title: "AI Quizzes",
     description: "Generate personalized quizzes with feedback",
     href: "/tools/quizzes",
-    color: "bg-green-100 text-green-700",
+    color: "bg-primary-50 text-primary-700 border border-primary-100",
     status: "working"
   },
   {
@@ -60,7 +59,7 @@ const CORE_TOOLS = [
     title: "Learning Roadmaps",
     description: "AI-generated personalized learning paths",
     href: "/tools/roadmap",
-    color: "bg-indigo-100 text-indigo-700",
+    color: "bg-primary-50 text-primary-700 border border-primary-100",
     status: "working"
   },
   {
@@ -68,7 +67,7 @@ const CORE_TOOLS = [
     title: "Visual Explorer",
     description: "Search and explore educational video lessons",
     href: "/tools/visual-content",
-    color: "bg-amber-100 text-amber-700",
+    color: "bg-primary-50 text-primary-700 border border-primary-100",
     status: "working"
   },
   {
@@ -76,7 +75,7 @@ const CORE_TOOLS = [
     title: "Resume Analyzer",
     description: "Upload resume for instant AI ATS feedback",
     href: "/tools/resume-analysis",
-    color: "bg-pink-100 text-pink-700",
+    color: "bg-primary-50 text-primary-700 border border-primary-100",
     status: "working"
   }
 ];
@@ -137,11 +136,14 @@ export function Dashboard() {
       return;
     }
 
+    // Hydrate cached stats immediately so returning users see data at 0ms
+    const cachedStats = getCachedData(user.email, "user_stats");
+    if (cachedStats) {
+      setUserStats(cachedStats);
+      setLoading(false);
+    }
+
     if (!navigator.onLine) {
-      const cached = getCachedData(user.email, "user_stats");
-      if (cached) {
-        setUserStats(cached);
-      }
       setLoading(false);
       return;
     }
@@ -160,15 +162,11 @@ export function Dashboard() {
         };
         setUserStats(statsObj);
         setCachedData(user.email, "user_stats", statsObj);
-      } else {
+      } else if (!cachedStats) {
         console.error("Failed to fetch user stats:", result.error);
-        const cached = getCachedData(user.email, "user_stats");
-        if (cached) setUserStats(cached);
       }
     } catch (error) {
       console.error("Failed to fetch stats:", error);
-      const cached = getCachedData(user.email, "user_stats");
-      if (cached) setUserStats(cached);
     } finally {
       setLoading(false);
     }
@@ -177,48 +175,46 @@ export function Dashboard() {
   const fetchDetailedData = async () => {
     if (!user?.email) return;
 
+    const cachedQuizHistory = getCachedData(user.email, "quiz_history");
+    if (cachedQuizHistory) {
+      setQuizHistory(cachedQuizHistory.slice(0, 5));
+    }
+    const cachedRoadmaps = getCachedData(user.email, "user_roadmaps");
+    if (cachedRoadmaps) {
+      setUserRoadmaps(cachedRoadmaps.slice(0, 3));
+    }
+
     if (!navigator.onLine) {
-      const cachedQuizHistory = getCachedData(user.email, "quiz_history");
-      if (cachedQuizHistory) {
-        setQuizHistory(cachedQuizHistory.slice(0, 5));
-      }
-      const cachedRoadmaps = getCachedData(user.email, "user_roadmaps");
-      if (cachedRoadmaps) {
-        setUserRoadmaps(cachedRoadmaps.slice(0, 3));
-      }
       setDetailsLoading(false);
       return;
     }
 
-    setDetailsLoading(true);
+    if (!cachedQuizHistory && !cachedRoadmaps) {
+      setDetailsLoading(true);
+    }
+
     try {
-      // Fetch quiz history
-      const quizResult = await edvantaAPI.getQuizHistory(user.email);
+      // Fetch quiz history and roadmaps concurrently to avoid waterfall latency
+      const [quizResult, roadmapResult] = await Promise.all([
+        edvantaAPI.getQuizHistory(user.email),
+        edvantaAPI.getUserRoadmaps(user.email),
+      ]);
+
       if (quizResult.success) {
         setQuizHistory(quizResult.data.slice(0, 5));
         setCachedData(user.email, "quiz_history", quizResult.data);
       } else {
         console.error("Failed to fetch quiz history:", quizResult.error);
-        const cachedQuizHistory = getCachedData(user.email, "quiz_history");
-        if (cachedQuizHistory) setQuizHistory(cachedQuizHistory.slice(0, 5));
       }
 
-      // Fetch user roadmaps
-      const roadmapResult = await edvantaAPI.getUserRoadmaps(user.email);
       if (roadmapResult.success) {
         setUserRoadmaps(roadmapResult.data.slice(0, 3));
         setCachedData(user.email, "user_roadmaps", roadmapResult.data);
       } else {
         console.error("Failed to fetch roadmaps:", roadmapResult.error);
-        const cachedRoadmaps = getCachedData(user.email, "user_roadmaps");
-        if (cachedRoadmaps) setUserRoadmaps(cachedRoadmaps.slice(0, 3));
       }
     } catch (error) {
       console.error("Failed to fetch detailed data:", error);
-      const cachedQuizHistory = getCachedData(user.email, "quiz_history");
-      if (cachedQuizHistory) setQuizHistory(cachedQuizHistory.slice(0, 5));
-      const cachedRoadmaps = getCachedData(user.email, "user_roadmaps");
-      if (cachedRoadmaps) setUserRoadmaps(cachedRoadmaps.slice(0, 3));
     } finally {
       setDetailsLoading(false);
     }
@@ -259,54 +255,36 @@ export function Dashboard() {
       label: "Quizzes Completed",
       value: userStats.quizzesTaken,
       icon: Brain,
-      change: userStats.quizzesTaken === 0 ? "Start your learning journey" :
-        userStats.quizzesTaken === 1 ? "Great start! Take another" :
-          userStats.quizzesTaken < 5 ? "Building knowledge" :
-            userStats.quizzesTaken < 10 ? "Making great progress" :
-              "Quiz master in the making!",
-      color: "text-green-600"
+      change: userStats.quizzesTaken === 0 ? "No quizzes taken yet" : "Completed assessments",
+      color: "text-primary-600"
     },
     {
       label: "Learning Paths",
       value: userStats.roadmapsActive,
       icon: MapPin,
-      change: userStats.roadmapsActive === 0 ? "Create your first roadmap" :
-        userStats.roadmapsActive === 1 ? "Focused learning approach" :
-          userStats.roadmapsActive < 3 ? "Expanding your horizons" :
-            "Multi-path learner",
-      color: "text-blue-600"
+      change: userStats.roadmapsActive === 0 ? "No active paths" : "Active roadmaps",
+      color: "text-primary-600"
     },
     {
       label: "Skills in Progress",
       value: userStats.skillsLearning,
       icon: Target,
-      change: userStats.skillsLearning === 0 ? "No skills tracked yet" :
-        userStats.skillsLearning === 1 ? "First skill unlocked" :
-          userStats.skillsLearning < 5 ? "Building skill foundation" :
-            userStats.skillsLearning < 10 ? "Diverse skill development" :
-              "Skill portfolio growing",
-      color: "text-orange-600"
+      change: userStats.skillsLearning === 0 ? "No skills tracked yet" : "Skills tracked",
+      color: "text-primary-600"
     },
     {
       label: "Time Invested",
       value: formatLearningTime(userStats.learningMinutes),
       icon: Clock,
-      change: userStats.learningMinutes === 0 ? "Ready to start learning" :
-        userStats.learningMinutes < 60 ? "First steps taken" :
-          userStats.learningMinutes < 180 ? "Consistent progress" :
-            userStats.learningMinutes < 360 ? "Dedicated learner" :
-              "Learning champion",
-      color: "text-purple-600"
+      change: userStats.learningMinutes === 0 ? "No logged time yet" : "Logged study time",
+      color: "text-primary-600"
     },
     {
       label: "Total Roadmaps",
       value: userStats.roadmapsCreated,
       icon: BookOpen,
-      change: userStats.roadmapsCreated === 0 ? "Plan your learning journey" :
-        userStats.roadmapsCreated === 1 ? "Learning path established" :
-          userStats.roadmapsCreated < 3 ? "Exploring different areas" :
-            "Comprehensive learning approach",
-      color: "text-indigo-600"
+      change: userStats.roadmapsCreated === 0 ? "None created yet" : "Saved roadmaps",
+      color: "text-primary-600"
     }
   ];
 
@@ -349,9 +327,8 @@ export function Dashboard() {
     }
 
     return dashboardStats.map((stat, index) => {
-      const hasProgress = Boolean(stat.value && stat.value !== "0 min");
       return (
-        <Card key={index} className="hover:shadow-md transition-shadow">
+        <Card key={index} className="hover:border-gray-300 transition-colors">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4 sm:p-5">
             <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 min-w-0 truncate">
               {stat.label}
@@ -362,9 +339,8 @@ export function Dashboard() {
             <div className="text-xl sm:text-2xl font-bold text-gray-900">
               {stat.value}
             </div>
-            <p className={`text-xs flex items-center mt-1 ${hasProgress ? "text-green-700" : "text-gray-500"}`}>
-              <TrendingUp className="h-3 w-3 mr-1 flex-shrink-0" aria-hidden="true" />
-              <span className="truncate">{stat.change}</span>
+            <p className="text-xs text-gray-500 mt-1 truncate">
+              {stat.change}
             </p>
           </CardContent>
         </Card>
@@ -656,20 +632,15 @@ export function Dashboard() {
   return (
     <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto">
       {/* Welcome Header */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-500 rounded-xl p-5 sm:p-6 text-white shadow-soft">
+      <div className="bg-white border border-gray-200 border-l-4 border-l-primary-600 rounded-xl p-5 sm:p-6 shadow-xs">
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1.5 text-white break-words">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1 text-gray-900 break-words">
               Welcome back, {userProfile?.name || user?.displayName || "Learner"}!
             </h1>
-            <p className="text-sm sm:text-base text-white/95">
-              Ready to continue your learning journey? Let&apos;s make today productive!
+            <p className="text-sm sm:text-base text-gray-600">
+              Pick up where you left off or choose a learning tool below.
             </p>
-          </div>
-          <div className="hidden sm:block flex-shrink-0">
-            <div className="w-16 h-16 lg:w-20 lg:h-20 bg-white/15 rounded-full flex items-center justify-center">
-              <BookOpen className="w-8 h-8 lg:w-10 lg:h-10" aria-hidden="true" />
-            </div>
           </div>
         </div>
       </div>

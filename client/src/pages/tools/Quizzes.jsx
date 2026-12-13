@@ -783,7 +783,7 @@ export function Quizzes() {
                 <Card
                   key={quiz.id}
                   interactive
-                  className="group hover:shadow-xl h-full flex flex-col bg-gradient-to-br from-white to-gray-50/50 border border-gray-200/80 hover:border-primary/30"
+                  className="group hover:shadow-md h-full flex flex-col bg-white border border-gray-200 hover:border-primary/40"
                 >
                   {/* Card Header - Redesigned */}
                   <CardHeader className="pb-3 sm:pb-4">
@@ -1089,16 +1089,16 @@ export function Quizzes() {
                 <div className="space-y-3 sm:space-y-4">
                   {/* Summary Stats */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
-                    <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-3 sm:p-4 rounded-lg border border-blue-200">
-                      <div className="text-xl sm:text-2xl font-bold text-blue-700">
+                    <div className="bg-gray-50 p-3.5 sm:p-4 rounded-lg border border-gray-200">
+                      <div className="text-xl sm:text-2xl font-bold text-gray-900">
                         {quizHistory.length}
                       </div>
-                      <div className="text-xs sm:text-sm text-blue-600">
+                      <div className="text-xs sm:text-sm text-gray-600">
                         Total Quizzes
                       </div>
                     </div>
-                    <div className="bg-gradient-to-r from-green-50 to-green-100 p-3 sm:p-4 rounded-lg border border-green-200">
-                      <div className="text-xl sm:text-2xl font-bold text-green-700">
+                    <div className="bg-gray-50 p-3.5 sm:p-4 rounded-lg border border-gray-200">
+                      <div className="text-xl sm:text-2xl font-bold text-primary-700">
                         {quizHistory.length > 0
                           ? Math.round(
                             quizHistory.reduce(
@@ -1109,19 +1109,19 @@ export function Quizzes() {
                           : 0}
                         %
                       </div>
-                      <div className="text-xs sm:text-sm text-green-600">
+                      <div className="text-xs sm:text-sm text-gray-600">
                         Average Score
                       </div>
                     </div>
-                    <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-3 sm:p-4 rounded-lg border border-purple-200">
-                      <div className="text-xl sm:text-2xl font-bold text-purple-700">
+                    <div className="bg-gray-50 p-3.5 sm:p-4 rounded-lg border border-gray-200">
+                      <div className="text-xl sm:text-2xl font-bold text-green-700">
                         {
                           quizHistory.filter((quiz) => quiz.percentage >= 80)
                             .length
                         }
                       </div>
-                      <div className="text-xs sm:text-sm text-purple-600">
-                        Excellent (80%+)
+                      <div className="text-xs sm:text-sm text-gray-600">
+                        Scores 80%+
                       </div>
                     </div>
                   </div>

@@ -1,109 +1,128 @@
-// Edvanta Service Worker - Offline Support & Asset Cache
-const CACHE_VERSION = 'edvanta-v2';
+// Edvanta Service Worker - Offline Support & Performance Cache
+const CACHE_VERSION = "edvanta-v3";
 const CACHE_NAME = `${CACHE_VERSION}-all`;
 
-// Assets to cache immediately on install
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/edvanta-logo.png',
-  '/default-avatar.svg'
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/edvanta-logo.png",
+  "/default-avatar.svg",
 ];
 
-// Install event - cache static assets
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch((err) => {
-        console.debug('[Service Worker] Cache addAll error:', err);
-      });
-    }).then(() => {
-      return self.skipWaiting();
-    })
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        cache.addAll(STATIC_ASSETS).catch((err) => {
+          console.debug("[Service Worker] Cache addAll error:", err);
+        })
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
-// Activate event - clean up old caches
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => key.startsWith('edvanta-') && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      );
-    }).then(() => {
-      return self.clients.claim();
-    })
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith("edvanta-") && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch event - cache-first or network-with-cache-fallback
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests and API routes
-  if (request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+  if (request.method !== "GET" || url.pathname.startsWith("/api/")) {
     return;
   }
 
-  // Skip external API calls
-  if (url.origin !== self.location.origin && 
-      !url.href.includes('fonts.googleapis.com') && 
-      !url.href.includes('fonts.gstatic.com')) {
+  const isFontOrigin =
+    url.href.includes("fonts.googleapis.com") ||
+    url.href.includes("fonts.gstatic.com");
+
+  if (url.origin !== self.location.origin && !isFontOrigin) {
     return;
   }
 
-  // For static assets / bundle chunks: Stale-While-Revalidate or Network-First
+  // 1. HTML navigations: Network-First so fresh deploys take effect right away
+  if (request.mode === "navigate" || request.destination === "document") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(request).then((res) => res || caches.match("/index.html"))
+        )
+    );
+    return;
+  }
+
+  // 2. Content-hashed Vite assets (/assets/...): Cache-First for instant loads
+  if (url.origin === self.location.origin && url.pathname.startsWith("/assets/")) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // 3. Fonts, icons, and manifests: Stale-While-Revalidate
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
-      // If we have cached response and are offline, return it immediately
-      if (cachedResponse && !navigator.onLine) {
-        return cachedResponse;
-      }
-
-      // Try network
-      return fetch(request)
+      const networkFetch = fetch(request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
           return networkResponse;
         })
-        .catch(() => {
-          // If network fails, return cached response if available
-          if (cachedResponse) {
-            return cachedResponse;
-          }
+        .catch(() => cachedResponse);
 
-          // For navigation requests, return index.html
-          if (request.mode === 'navigate' || request.destination === 'document') {
-            return caches.match('/index.html');
-          }
+      if (cachedResponse) {
+        return cachedResponse;
+      }
 
-          // For images, return default avatar
-          if (request.destination === 'image') {
-            return caches.match('/default-avatar.svg');
-          }
-
-          return new Response('Offline - Resource not cached', {
-            status: 503,
-            statusText: 'Service Unavailable',
-            headers: new Headers({ 'Content-Type': 'text/plain' })
-          });
+      return networkFetch.then((res) => {
+        if (res) return res;
+        if (request.destination === "image") {
+          return caches.match("/default-avatar.svg");
+        }
+        return new Response("Offline - Resource not cached", {
+          status: 503,
+          statusText: "Service Unavailable",
+          headers: new Headers({ "Content-Type": "text/plain" }),
         });
+      });
     })
   );
 });
 
-// Handle messages from clients
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
   }
 });

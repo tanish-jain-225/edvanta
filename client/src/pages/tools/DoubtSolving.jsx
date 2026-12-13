@@ -293,12 +293,12 @@ export function DoubtSolving() {
             Please log in to access the AI Doubt Solving assistant. Your chat
             sessions will be saved and synced across all your devices.
           </p>
-          <div className="space-y-3 text-sm text-gray-500 mb-6">
-            <p>✅ Persistent chat history</p>
-            <p>✅ Cross-device synchronization</p>
-            <p>✅ Context-aware conversations</p>
-            <p>✅ Secure session management</p>
-          </div>
+          <ul className="space-y-2 text-sm text-gray-600 mb-6 text-left max-w-xs mx-auto">
+            <li>• Persistent chat history</li>
+            <li>• Cross-device synchronization</li>
+            <li>• Context-aware follow-up answers</li>
+            <li>• Manage and revisit past sessions</li>
+          </ul>
           <Button
             onClick={() => (window.location.href = "/auth/login")}
             className="w-full h-11 text-base shadow-md hover:shadow-lg"
@@ -324,8 +324,7 @@ export function DoubtSolving() {
                 AI Doubt Solving
               </h1>
               <p className="text-xs sm:text-sm text-gray-600 truncate">
-                Welcome {user.displayName || user.email?.split("@")[0]}! Get
-                instant help
+                Ask questions or paste code for step-by-step explanations
               </p>
             </div>
           </div>

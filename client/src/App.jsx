@@ -4,7 +4,6 @@ import {
   Routes,
   Route,
   Navigate,
-  useLocation,
 } from "react-router-dom";
 import { Navbar } from "./components/Layout/Navbar";
 import { Sidebar } from "./components/Layout/Sidebar";
@@ -14,6 +13,7 @@ import { ScreenFatigueReminder } from "./components/ui/ScreenFatigueReminder";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import OfflineIndicator from "./components/ui/OfflineIndicator";
 import { Toaster } from "sonner";
+import Home from "./pages/Home";
 
 import { Component } from "react";
 
@@ -57,9 +57,11 @@ function lazyWithRetry(componentImport) {
   });
 }
 
-// Preload all tools into browser & service worker cache
+// Preload protected tools into browser & service worker cache during idle time
 export function preloadAllRoutes() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !navigator.onLine) return;
+  if (navigator.connection?.saveData) return;
+
   const preload = () => {
     import("./pages/Dashboard");
     import("./pages/tools/DoubtSolving");
@@ -71,9 +73,9 @@ export function preloadAllRoutes() {
   };
 
   if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(preload, { timeout: 3000 });
+    window.requestIdleCallback(preload, { timeout: 4000 });
   } else {
-    setTimeout(preload, 1000);
+    setTimeout(preload, 2000);
   }
 }
 
@@ -118,7 +120,6 @@ class RouteErrorBoundary extends Component {
 }
 
 // Lazy-loaded route components with resilient offline fallback
-const Home = lazyWithRetry(() => import("./pages/Home"));
 const Login = lazyWithRetry(() => import("./pages/auth/Login").then(m => ({ default: m.Login })));
 const Signup = lazyWithRetry(() => import("./pages/auth/Signup").then(m => ({ default: m.Signup })));
 const Dashboard = lazyWithRetry(() => import("./pages/Dashboard").then(m => ({ default: m.Dashboard })));
@@ -139,33 +140,19 @@ function LoadingFallback() {
   const [logoLoaded, setLogoLoaded] = useState(logoImg.complete);
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100">
+    <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
       <div className="text-center">
         <img
           src={LOGO_SRC}
           alt="Loading..."
           onLoad={() => setLogoLoaded(true)}
-          className="mx-auto animate-pulse w-20 h-20 transition-opacity duration-150"
+          className="mx-auto animate-pulse w-16 h-16 transition-opacity duration-150"
           style={{ opacity: logoLoaded ? 1 : 0 }}
           draggable={false}
         />
       </div>
     </div>
   );
-}
-
-// Dynamic loading hook that checks auth status without artificial delays
-function useUnifiedLoading(location, authLoading) {
-  const [initialLoading, setInitialLoading] = useState(true);
-
-  useEffect(() => {
-    // Immediate unlock if auth is finished
-    if (!authLoading) {
-      setInitialLoading(false);
-    }
-  }, [authLoading]);
-
-  return authLoading && initialLoading;
 }
 
 // Layout Component for Dashboard Pages
@@ -197,17 +184,13 @@ function ProtectedRoute({ children }) {
 }
 
 function AppRoutes() {
-  const location = useLocation();
-  const { loading: authLoading } = useAuth();
-  const isLoading = useUnifiedLoading(location, authLoading);
+  const { user } = useAuth();
 
   useEffect(() => {
-    preloadAllRoutes();
-  }, []);
-
-  if (isLoading) {
-    return <LoadingFallback />;
-  }
+    if (user) {
+      preloadAllRoutes();
+    }
+  }, [user]);
 
   return (
     <div className="min-h-dvh flex flex-col">

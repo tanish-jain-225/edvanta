@@ -1,17 +1,15 @@
 /* Page Transition Animations */
 @keyframes pageFadeIn {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    opacity: 0.85;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .page-fade-in {
-  animation: pageFadeIn 0.25s ease-out both;
+  animation: pageFadeIn 0.15s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
