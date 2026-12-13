@@ -74,7 +74,7 @@ const CORE_TOOLS = [
   {
     icon: FileText,
     title: "Resume Analyzer",
-    description: "Upload resume for instant Gemini AI feedback",
+    description: "Upload resume for instant AI ATS feedback",
     href: "/tools/resume-analysis",
     color: "bg-pink-100 text-pink-700",
     status: "working"
